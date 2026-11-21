@@ -47,6 +47,7 @@ select,input,textarea{width:100%;font:16px/1.5 "Noto Sans TC",sans-serif;color:v
 select{border-left:8px solid var(--tc,var(--line));min-height:44px}
 textarea{min-height:64px;resize:vertical;margin-top:6px}
 input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #f6b93b;outline-offset:1px}
+.fixed{border:1px solid var(--line);border-left:8px solid var(--tc);border-radius:10px;padding:8px 10px;font-weight:700;background:var(--bg)}
 .lab{font-size:12px;color:var(--mute);margin:6px 0 2px}.co select{min-height:38px;font-size:15px;padding:5px 8px;margin-bottom:4px;border-left-width:6px}.ast{font-size:13px;color:var(--mute);margin-top:4px}
 .saved{font-size:12px;color:var(--mute);min-height:1.2em}
 .btns{display:flex;flex-wrap:wrap;gap:10px}
@@ -84,7 +85,7 @@ th{font-size:14px;color:var(--mute);font-weight:500}td.n{text-align:right;white-
   <table><thead><tr><th>老師</th><th>領域</th><th style="text-align:right">主教天數</th><th style="text-align:right">主教節數</th><th style="text-align:right">助理教師節數</th><th style="text-align:right">已填內容</th></tr></thead><tbody id="sum"></tbody></table>
   <div class="btns"><button class="btn main" id="mk">產生計畫書用課表</button><button class="btn" id="cp">複製</button></div>
   <textarea class="out" id="out" readonly placeholder="按「產生計畫書用課表」，整理成可貼進計畫書的每日課表。"></textarea>
-  <p class="note" id="foot">節次時間為預設（每節40分鐘、下課10分鐘），可再依學校作息調整。要換節次，直接改那一格的主教或助理教師即可，統計會自動更新。</p>
+  <p class="note" id="foot">節次時間為預設（每節40分鐘、下課10分鐘），可再依學校作息調整。要換節次，主教已固定，助理教師可用下拉選單調整，統計會自動更新。</p>
 </div></section>
 
 <script>
@@ -107,7 +108,7 @@ const others=k=>k==="zuzhang"?["yongyu","yiling"]:TRIO.filter(x=>x!==k);
 const SEQ="AAAABBBBCCCCDDD".split("").map(c=>T["ABCD".indexOf(c)].k);
 const days=DATES.map((d,i)=>{const k=SEQ[i];return{slots:[0,1,2,3].map(()=>({t:k,co:others(k),title:i===14?"成果發表會":"",desc:""}))}});
 const TARGET={yiling:16,yunru:16,yongyu:16,zuzhang:12};
-const normCo=(t,co)=>{const o=others(t);return Array.isArray(co)&&co.length===2?co.map((c,j)=>byK[c]?c:o[j]):o};
+const normCo=(t,co)=>{const o=others(t);if(!Array.isArray(co)||co.length!==2||co.some(c=>!byK[c]||c===t)||co[0]===co[1])return o;return co.slice()};
 let filter="all",db=null,canWrite=true;
 const pending={},writing={};
 
@@ -140,7 +141,7 @@ function renderChips(){
 function sel(f,v,label){const t=byK[v]||T[0];return `<select data-f="${f}" style="--tc:${t.c}" aria-label="${label}">${T.map(o=>`<option value="${o.k}"${o.k===v?" selected":""}>${esc(o.name)}</option>`).join("")}</select>`}
 function slotHTML(s,i,p){return `<div class="slot" data-i="${i}" data-p="${p}" data-t="${s.t}">
   <div class="tm"><b>第${p+6}節</b>${TM[p]}</div>
-  <div><div class="lab">主教</div>${sel("t",s.t,`第${i+1}天第${p+6}節主教`)}
+  <div><div class="lab">主教</div><div class="fixed" style="--tc:${byK[s.t].c}">${esc(byK[s.t].name)}</div>
    <div class="co"><div class="lab">助理教師（2位）</div>${s.co.map((c,j)=>sel("co"+j,c,`第${i+1}天第${p+6}節助理教師${j+1}`)).join("")}</div>
    <div class="saved"></div></div>
   <div class="ct"><input data-f="title" value="${esc(s.title)}" placeholder="課程名稱，例：Tucheng Mart 英語模擬超市" aria-label="課程名稱"><textarea data-f="desc" placeholder="上課方式、內容、需要的教材教具（大致寫）" aria-label="上課方式與教材">${esc(s.desc)}</textarea></div></div>`}
@@ -189,7 +190,7 @@ function makeText(){
 $("mk").onclick=makeText;
 $("cp").onclick=async()=>{if(!$("out").value)makeText();try{await navigator.clipboard.writeText($("out").value);$("cp").textContent="已複製"}catch(e){$("out").select();$("cp").textContent="請按 Ctrl+C"}setTimeout(()=>$("cp").textContent="複製",2000)};
 
-days.forEach((d,i)=>{try{const v=JSON.parse(localStorage.getItem("sl116-"+did(i))||"null");if(v&&Array.isArray(v.slots)&&v.slots.length===4)d.slots=v.slots.map(s=>{const t=byK[s.t]?s.t:"yiling";return{t,co:normCo(t,s.co),title:s.title||"",desc:s.desc||""}})}catch(e){}});
+days.forEach((d,i)=>{try{const v=JSON.parse(localStorage.getItem("sl116-"+did(i))||"null");if(v&&Array.isArray(v.slots)&&v.slots.length===4)d.slots=v.slots.map(s=>{const t=SEQ[i];return{t,co:normCo(t,s.co),title:s.title||"",desc:s.desc||""}})}catch(e){}});
 renderDays();refresh();
 
 (async()=>{try{
@@ -203,7 +204,7 @@ renderDays();refresh();
     const act=document.activeElement,busy=act&&$("days").contains(act)?+act.closest(".slot").dataset.i:-1;
     let changed=false;
     snap.docs.forEach(d=>{const n=parseInt(d.id.slice(1),10)-1,v=d.data();if(!(n>=0&&n<15)||!v||!Array.isArray(v.slots)||v.slots.length!==4||n===busy||pending[n]||writing[n])return;
-      days[n].slots=v.slots.map(s=>{const t=byK[s.t]?s.t:"yiling";return{t,co:normCo(t,s.co),title:String(s.title||""),desc:String(s.desc||"")}});changed=true;
+      days[n].slots=v.slots.map(s=>{const t=SEQ[n];return{t,co:normCo(t,s.co),title:String(s.title||""),desc:String(s.desc||"")}});changed=true;
       const art=$("day-"+(n+1));if(art)art.children[1].innerHTML=days[n].slots.map((s,p)=>slotHTML(s,n,p)).join("")});
     if(changed){applyFilter();refresh();if(!canWrite)$("days").querySelectorAll("select,input,textarea").forEach(e=>e.disabled=true)}
   },()=>{clearTimeout(tm);$("foot").textContent="同步暫時無法使用，請用「複製」把內容傳給教務組長。"});
