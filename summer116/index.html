@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>夏日樂學課程共編</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm summer-camp planning board for four colleagues; quick to fill, clear to read
+   IDEA: a camp map plus a 15-day timetable — each island is a teacher, each day four afternoon periods
+   PICTURE: SVG island map whose progress bars fill as each teacher's 15 節 get their content
+   COLOUR and TYPE: sea teal ground, sun yellow, one colour per teacher; Fredoka + Noto Sans TC
+   LAYOUT: title + map, teacher filter chips, day-by-day list with large hanging day numbers, export at the end */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf5ea,#14201f);--card:light-dark(#fffdf8,#1c2c2b);--ink:light-dark(#1e2a39,#f3ede2);--mute:light-dark(#5d6670,#b7c0bf);
+--line:light-dark(#eadfcb,#2f4341);--hero:light-dark(#0f5e59,#0b3f3c);--heroink:#fbf5ea;--sea:#1a8a80;--sea2:#24a195;--sun:#f6b93b;--sand:#f3dfb3;--grass:#8cc56a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,44px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font:700 clamp(28px,4.4vw,44px)/1.1 Fredoka,"Noto Sans TC",sans-serif;margin:0;text-wrap:balance}
+h1 small{display:block;font:500 clamp(17px,2.2vw,21px)/1.35 "Noto Sans TC";color:var(--mute);margin-top:8px}
+h2{font-size:24px;margin:0 0 12px}
+.herob{background:var(--hero);color:var(--heroink);margin-bottom:28px}.herob h1 small,.herob .hero p{color:#d7ebe7}.herob h1{color:var(--heroink)}.herob h1 em{font-style:normal;color:var(--sun)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;align-items:center}
+.hero p{color:var(--mute);margin:12px 0 0}
+.map{width:100%;height:auto;display:block}
+.isl{cursor:pointer;transition:transform .25s}.isl:hover,.isl:focus{transform:translateY(-4px);outline:none}
+.views{display:flex;gap:8px;margin:0 0 6px}.view{border:2px solid var(--hero);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 18px;font:700 16px "Noto Sans TC";cursor:pointer;min-height:44px}.view[aria-pressed=true]{background:var(--hero);color:#fff}
+.grid{overflow-x:auto}.grid table{min-width:760px;table-layout:fixed}.grid th:first-child{width:150px}.grid td{vertical-align:top;font-size:14px;border-left:1px solid var(--line)}.grid .cell{border-left:5px solid var(--tc);padding-left:8px}.grid .cell b{display:block;font-size:15px}.grid .who{color:var(--mute);font-size:13px}.grid .empty{color:var(--mute)}
+@media print{.herob,.views,.chips,#days,.band:last-of-type{display:none!important}#grid{display:block!important}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0}
+.chip{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font:500 15px "Noto Sans TC";cursor:pointer;min-height:44px}
+.chip[aria-pressed=true]{border-color:var(--tc,var(--ink));background:var(--tc,var(--ink));color:#fff}.chip[aria-pressed=true] .dot{background:#fff!important}
+.chip b{font-weight:700}
+.day{display:grid;box-shadow:0 1px 0 var(--line),0 8px 24px -18px rgba(30,42,57,.35);grid-template-columns:118px minmax(0,1fr);gap:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.dn{font:700 36px/1 Fredoka,sans-serif;white-space:nowrap;color:var(--hero)}:root[data-theme=dark] .dn{color:var(--sun)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .dn{color:var(--sun)}}
+.dd{color:var(--mute);font-size:14px;margin-top:6px}
+.slot{display:grid;grid-template-columns:120px 170px minmax(0,1fr);gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.slot:first-child{border-top:0;padding-top:0}
+.slot.hide{display:none}
+.tm{font-size:14px;color:var(--mute);padding-top:9px;white-space:nowrap}
+.tm b{color:var(--ink);font-weight:700;margin-inline-end:6px}
+select,input,textarea{width:100%;font:16px/1.5 "Noto Sans TC",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+select{border-left:8px solid var(--tc,var(--line));min-height:44px}
+textarea{min-height:64px;resize:vertical;margin-top:6px}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #f6b93b;outline-offset:1px}
+.lab{font-size:12px;color:var(--mute);margin:6px 0 2px}.co select{min-height:38px;font-size:15px;padding:5px 8px;margin-bottom:4px;border-left-width:6px}.ast{font-size:13px;color:var(--mute);margin-top:4px}
+.saved{font-size:12px;color:var(--mute);min-height:1.2em}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{border:0;border-radius:999px;padding:11px 20px;font:700 16px "Noto Sans TC";cursor:pointer;min-height:44px;background:var(--line);color:var(--ink)}
+.btn.main{background:#e4573d;color:#fff}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;margin-bottom:16px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:start}
+th{font-size:14px;color:var(--mute);font-weight:500}td.n{text-align:right;white-space:nowrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px}
+.out{min-height:200px;margin-top:12px}
+.note{font-size:14px;color:var(--mute)}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.slot{grid-template-columns:1fr 1fr}.slot .ct{grid-column:1/-1}}
+@media(max-width:520px){.day{grid-template-columns:1fr}.dn{font-size:32px}.slot{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section class="band herob"><div class="wrap hero">
+  <div>
+    <h1>116夏日樂學 <em>課程共編表</em><small>Tucheng Creators 土城英語AI小創客・15天下午・共60節</small></h1>
+    <p>四位老師平均分配，每天下午第6–9節由同一位老師主教整天：陳怡伶、吳韻如、黃詠裕各 4 天（16 節），陳怡璇 3 天（12 節，含 Day 15 成果發表）；陳怡伶、吳韻如、黃詠裕三人互為主教與助理教師；陳怡璇主教時由黃詠裕、陳怡伶擔任助理教師。每堂 2 位助理教師（規定每堂至多 1 位講師、2 位助理講師）。請找到自己的節次，填上課程名稱和大致的上課方式與教材，可照以前的教案寫。打完字點別處就會自動存檔，大家同步看得到。</p>
+  </div>
+  <svg class="map" id="map" viewBox="0 0 560 400" role="img" aria-label="四位老師的課程小島與已填節數"></svg>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="views" role="group" aria-label="切換檢視"><button class="view" aria-pressed="true" data-v="edit">逐日填寫</button><button class="view" aria-pressed="false" data-v="grid">總課表</button></div>
+  <div class="chips" id="chips"></div>
+  <div id="days"></div>
+  <div id="grid" class="grid" hidden></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>各老師節數統計</h2>
+  <table><thead><tr><th>老師</th><th>領域</th><th style="text-align:right">主教天數</th><th style="text-align:right">主教節數</th><th style="text-align:right">助理教師節數</th><th style="text-align:right">已填內容</th></tr></thead><tbody id="sum"></tbody></table>
+  <div class="btns"><button class="btn main" id="mk">產生計畫書用課表</button><button class="btn" id="cp">複製</button></div>
+  <textarea class="out" id="out" readonly placeholder="按「產生計畫書用課表」，整理成可貼進計畫書的每日課表。"></textarea>
+  <p class="note" id="foot">節次時間為預設（每節40分鐘、下課10分鐘），可再依學校作息調整。要換節次，直接改那一格的主教或助理教師即可，統計會自動更新。</p>
+</div></section>
+
+<script>
+{
+const T=[
+ {k:"yiling",name:"陳怡伶",field:"英語・全英語生活",icon:"ABC",c:"#e4573d"},
+ {k:"yunru",name:"吳韻如",field:"美術",icon:"ART",c:"#8e5bb5"},
+ {k:"yongyu",name:"黃詠裕",field:"資訊・Scratch動畫",icon:"</>",c:"#d9901a"},
+ {k:"zuzhang",name:"陳怡璇",field:"英語・iPad・AI",icon:"iPad",c:"#2c6fbb"}];
+const TM=["13:30–14:10","14:20–15:00","15:20–16:00","16:10–16:50"];
+const DATES=Array.from({length:15},(_,i)=>`七月 第${Math.floor(i/5)+1}週 星期${"一二三四五"[i%5]}`);
+const byK=Object.fromEntries(T.map(t=>[t.k,t]));
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const did=i=>"d"+String(i+1).padStart(2,"0");
+// default: each day every teacher teaches one period, order rotates
+const TRIO=["yiling","yunru","yongyu"];
+const others=k=>k==="zuzhang"?["yongyu","yiling"]:TRIO.filter(x=>x!==k);
+// whole days: 陳怡伶、吳韻如、黃詠裕 each 4 days, 陳怡璇 the other 3 days (incl. Day 15 showcase)
+const SEQ="ABCDABCDABCABCD".split("").map(c=>T["ABCD".indexOf(c)].k);
+const days=DATES.map((d,i)=>{const k=SEQ[i];return{slots:[0,1,2,3].map(()=>({t:k,co:others(k),title:i===14?"成果發表會":"",desc:""}))}});
+const TARGET={yiling:16,yunru:16,yongyu:16,zuzhang:12};
+const normCo=(t,co)=>{const o=others(t);return Array.isArray(co)&&co.length===2?co.map((c,j)=>byK[c]?c:o[j]):o};
+let filter="all",db=null,canWrite=true;
+const pending={},writing={};
+
+function counts(){const c={};T.forEach(t=>c[t.k]={n:0,f:0,a:0});days.forEach(d=>d.slots.forEach(s=>{if(c[s.t]){c[s.t].n++;if(s.title.trim())c[s.t].f++}(s.co||[]).forEach(x=>{if(c[x])c[x].a++})}));return c}
+
+function drawMap(){
+  const c=counts(),pos=[[140,110],[420,110],[140,300],[420,300]];
+  let s=`<defs><radialGradient id="sg" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="var(--sea2)"/><stop offset="1" stop-color="var(--sea)"/></radialGradient></defs><rect width="560" height="400" rx="24" fill="url(#sg)"/>`;
+  for(let i=0;i<14;i++)s+=`<path d="M${(i*43)%520} ${30+(i*71)%350} q10 -6 20 0 t20 0" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none"/>`;
+  s+=`<g stroke="#fbf5ea" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round" opacity=".7">${pos.map(p=>`<line x1="280" y1="205" x2="${p[0]}" y2="${p[1]}"/>`).join("")}</g>`;
+  const all=T.reduce((a,t)=>a+c[t.k].f,0);
+  s+=`<circle cx="280" cy="205" r="46" fill="var(--sun)"/>${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return`<line x1="${280+56*Math.cos(a)}" y1="${205+56*Math.sin(a)}" x2="${280+68*Math.cos(a)}" y2="${205+68*Math.sin(a)}" stroke="var(--sun)" stroke-width="6" stroke-linecap="round"/>`}).join("")}<text x="280" y="203" text-anchor="middle" style="font:700 20px Fredoka;fill:#1e2a39">${all}/60</text><text x="280" y="224" text-anchor="middle" style="font:500 13px 'Noto Sans TC';fill:#1e2a39">已填節數</text>`;
+  T.forEach((t,i)=>{const [x,y]=pos[i],n=c[t.k].n||1,p=Math.min(c[t.k].f/n,1);
+    s+=`<g class="isl" tabindex="0" role="button" aria-label="只看${t.name}的節次" data-k="${t.k}">
+     <ellipse cx="${x}" cy="${y+44}" rx="96" ry="20" fill="#000" opacity=".12"/><ellipse cx="${x}" cy="${y+30}" rx="92" ry="34" fill="var(--sand)"/><ellipse cx="${x}" cy="${y+22}" rx="80" ry="26" fill="var(--grass)"/>
+     <rect x="${x-40}" y="${y-30}" width="80" height="52" rx="8" fill="#fff" stroke="${t.c}" stroke-width="4"/><path d="M${x-50} ${y-28} L${x} ${y-62} L${x+50} ${y-28}Z" fill="${t.c}"/>
+     <text x="${x}" y="${y+3}" text-anchor="middle" style="font:700 16px Fredoka;fill:${t.c}">${esc(t.icon)}</text>
+     <rect x="${x-56}" y="${y+44}" width="112" height="10" rx="5" fill="#fff" opacity=".9"/><rect x="${x-56}" y="${y+44}" width="${112*p}" height="10" rx="5" fill="${t.c}"/>
+     <text x="${x}" y="${y+76}" text-anchor="middle" style="font:700 15px 'Noto Sans TC';fill:#fbf5ea">${esc(t.name)}　${c[t.k].f}/${c[t.k].n}節</text></g>`});
+  $("map").innerHTML=s;
+  $("map").querySelectorAll(".isl").forEach(g=>{const go=()=>{filter=g.dataset.k;renderChips();applyFilter();$("chips").scrollIntoView({behavior:"smooth"})};g.onclick=go;g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
+}
+
+function renderChips(){
+  const c=counts();
+  $("chips").innerHTML=`<button class="chip" aria-pressed="${filter==="all"}" data-k="all"><b>全部</b> 60節</button>`+T.map(t=>`<button class="chip" style="--tc:${t.c}" aria-pressed="${filter===t.k}" data-k="${t.k}"><span class="dot" style="background:${t.c}"></span><b>${esc(t.name)}</b> ${c[t.k].n}節</button>`).join("");
+  $("chips").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{filter=b.dataset.k;renderChips();applyFilter()});
+}
+
+function sel(f,v,label){const t=byK[v]||T[0];return `<select data-f="${f}" style="--tc:${t.c}" aria-label="${label}">${T.map(o=>`<option value="${o.k}"${o.k===v?" selected":""}>${esc(o.name)}</option>`).join("")}</select>`}
+function slotHTML(s,i,p){return `<div class="slot" data-i="${i}" data-p="${p}" data-t="${s.t}">
+  <div class="tm"><b>第${p+6}節</b>${TM[p]}</div>
+  <div><div class="lab">主教</div>${sel("t",s.t,`第${i+1}天第${p+6}節主教`)}
+   <div class="co"><div class="lab">助理教師（2位）</div>${s.co.map((c,j)=>sel("co"+j,c,`第${i+1}天第${p+6}節助理教師${j+1}`)).join("")}</div>
+   <div class="saved"></div></div>
+  <div class="ct"><input data-f="title" value="${esc(s.title)}" placeholder="課程名稱，例：Tucheng Mart 英語模擬超市" aria-label="課程名稱"><textarea data-f="desc" placeholder="上課方式、內容、需要的教材教具（大致寫）" aria-label="上課方式與教材">${esc(s.desc)}</textarea></div></div>`}
+
+function renderDays(){
+  $("days").innerHTML=days.map((d,i)=>`<article class="day" id="day-${i+1}"><div><div class="dn">Day ${i+1}</div><div class="dd">${DATES[i]}<br>${i===14?"成果發表（陳怡璇主教）":"下午4節"}</div></div><div>${d.slots.map((s,p)=>slotHTML(s,i,p)).join("")}</div></article>`).join("");
+  applyFilter();
+  if(!canWrite)$("days").querySelectorAll("select,input,textarea").forEach(e=>e.disabled=true);
+}
+function applyFilter(){if(typeof view!=="undefined"&&view==="grid")renderGrid();$("days").querySelectorAll(".slot").forEach(el=>el.classList.toggle("hide",filter!=="all"&&el.dataset.t!==filter));$("days").querySelectorAll(".day").forEach(el=>el.style.display=el.querySelector(".slot:not(.hide)")?"":"none")}
+
+function renderSum(){const c=counts();$("sum").innerHTML=T.map(t=>`<tr><td><span class="dot" style="background:${t.c}"></span>${esc(t.name)}</td><td>${esc(t.field)}</td><td class="n">${c[t.k].n/4}</td><td class="n">${c[t.k].n}${c[t.k].n!==TARGET[t.k]?" ⚠":""}</td><td class="n">${c[t.k].a}</td><td class="n">${c[t.k].f}</td></tr>`).join("")+`<tr><td colspan="2"><b>合計</b></td><td class="n"><b>${T.reduce((a,t)=>a+c[t.k].n,0)/4}</b></td><td class="n"><b>${T.reduce((a,t)=>a+c[t.k].n,0)}</b></td><td class="n"><b>${T.reduce((a,t)=>a+c[t.k].a,0)}</b></td><td class="n"><b>${T.reduce((a,t)=>a+c[t.k].f,0)}</b></td></tr>`}
+function refresh(){drawMap();renderChips();renderSum();if(typeof view!=="undefined"&&view==="grid")renderGrid()}
+function renderGrid(){
+  const cell=s=>{const t=byK[s.t];return `<div class="cell" style="--tc:${t.c}"><b>${s.title?esc(s.title):'<span class="empty">（待填）</span>'}</b><span class="who">主教 ${esc(t.name)}<br>助理 ${s.co.map(c=>esc(byK[c].name)).join("、")}</span></div>`};
+  const show=s=>filter==="all"||s.t===filter;
+  $("grid").innerHTML=`<table><thead><tr><th>日期</th>${TM.map((t,p)=>`<th>第${p+6}節<br><span class="who">${t}</span></th>`).join("")}</tr></thead><tbody>${days.map((d,i)=>`<tr><td><b>Day ${i+1}</b><br><span class="who">${DATES[i]}</span></td>${d.slots.map(s=>`<td>${show(s)?cell(s):""}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+let view="edit";
+document.querySelectorAll(".view").forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll(".view").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));$("days").hidden=view!=="edit";$("grid").hidden=view!=="grid";if(view==="grid")renderGrid()});
+
+
+$("days").addEventListener("input",e=>{const f=e.target.dataset.f;if(!f)return;const el=e.target.closest(".slot"),i=+el.dataset.i,p=+el.dataset.p,sl=days[i].slots[p];
+  if(f==="t"){sl.t=e.target.value;sl.co=others(sl.t);el.dataset.t=sl.t;el.outerHTML=slotHTML(sl,i,p);queueSave(i,$("day-"+(i+1)).querySelectorAll(".slot")[p]);refresh();applyFilter()}
+  else if(f.startsWith("co")){sl.co[+f.slice(2)]=e.target.value;e.target.style.setProperty("--tc",byK[e.target.value].c);const dup=sl.co.includes(sl.t)||sl.co[0]===sl.co[1];el.querySelector(".saved").textContent=dup?"⚠ 主教與助理教師不能重複":"";if(!dup)queueSave(i,el);refresh()}
+  else{sl[f]=e.target.value;if(f==="title")refresh()}});
+$("days").addEventListener("focusout",e=>{const f=e.target.dataset.f;if(f!=="title"&&f!=="desc")return;const el=e.target.closest(".slot");queueSave(+el.dataset.i,el)});
+
+function queueSave(i,el){pending[i]=el;if(!writing[i])flush(i)}
+async function flush(i){
+  const el=pending[i];delete pending[i];const mark=el.querySelector(".saved");
+  const body={day:i+1,date:DATES[i],slots:days[i].slots.map(s=>({t:s.t,co:s.co,title:s.title.slice(0,100),desc:s.desc.slice(0,1000)})),updatedAt:Date.now()};
+  if(!db){try{localStorage.setItem("sl116-"+did(i),JSON.stringify(body))}catch(e){}mark.textContent="只存在本機";return}
+  writing[i]=true;mark.textContent="儲存中…";
+  try{await db.doc("days/"+did(i)).set(body);mark.textContent="已同步"}
+  catch(e){if(e&&e.code==="invalid_argument"){canWrite=false;mark.textContent="只能檢視";$("foot").textContent="你目前只能檢視。請請教務組長在分享設定把你設為可以編輯（Contributor）。"}else mark.textContent="未存成功，請再改一次"}
+  finally{writing[i]=false;if(pending[i])flush(i)}
+}
+
+function makeText(){
+  const c=counts(),out=["116年夏日樂學 方案三 每日課表（下午4節，共60節）",""];
+  days.forEach((d,i)=>{out.push(`Day ${i+1}　${DATES[i]}`);d.slots.forEach((s,p)=>out.push(`　第${p+6}節 ${TM[p]}｜主教 ${byK[s.t].name}｜助理教師 ${s.co.map(c=>byK[c].name).join("、")}｜${s.title||"（待填）"}${s.desc?"｜"+s.desc.replace(/\s+/g," "):""}`));out.push("")});
+  out.push("節數："+T.map(t=>`${t.name}${c[t.k].n}節`).join("、"));
+  $("out").value=out.join("\n");
+}
+$("mk").onclick=makeText;
+$("cp").onclick=async()=>{if(!$("out").value)makeText();try{await navigator.clipboard.writeText($("out").value);$("cp").textContent="已複製"}catch(e){$("out").select();$("cp").textContent="請按 Ctrl+C"}setTimeout(()=>$("cp").textContent="複製",2000)};
+
+days.forEach((d,i)=>{try{const v=JSON.parse(localStorage.getItem("sl116-"+did(i))||"null");if(v&&Array.isArray(v.slots)&&v.slots.length===4)d.slots=v.slots.map(s=>{const t=byK[s.t]?s.t:"yiling";return{t,co:normCo(t,s.co),title:s.title||"",desc:s.desc||""}})}catch(e){}});
+renderDays();refresh();
+
+(async()=>{try{
+  const c=window.claude;if(!c||!c.use)return;
+  db=await c.use("db");
+  if(!db){$("foot").textContent+=" 目前這個畫面不能同步存檔，請用「複製」把內容傳給教務組長。";return}
+  try{const u=await c.use("user");const w=u&&u.can?await u.can("data.write"):null;if(w===false){canWrite=false;renderDays();$("foot").textContent="你目前只能檢視。請請教務組長在分享設定把你設為可以編輯（Contributor）。"}}catch(e){}
+  const tm=setTimeout(()=>{$("foot").textContent="資料暫時連不上，畫面可能不是最新內容。"},10000);
+  db.collection("days").onSnapshot(snap=>{
+    if(!snap.metadata.fromCache)clearTimeout(tm);
+    const act=document.activeElement,busy=act&&$("days").contains(act)?+act.closest(".slot").dataset.i:-1;
+    let changed=false;
+    snap.docs.forEach(d=>{const n=parseInt(d.id.slice(1),10)-1,v=d.data();if(!(n>=0&&n<15)||!v||!Array.isArray(v.slots)||v.slots.length!==4||n===busy||pending[n]||writing[n])return;
+      days[n].slots=v.slots.map(s=>{const t=byK[s.t]?s.t:"yiling";return{t,co:normCo(t,s.co),title:String(s.title||""),desc:String(s.desc||"")}});changed=true;
+      const art=$("day-"+(n+1));if(art)art.children[1].innerHTML=days[n].slots.map((s,p)=>slotHTML(s,n,p)).join("")});
+    if(changed){applyFilter();refresh();if(!canWrite)$("days").querySelectorAll("select,input,textarea").forEach(e=>e.disabled=true)}
+  },()=>{clearTimeout(tm);$("foot").textContent="同步暫時無法使用，請用「複製」把內容傳給教務組長。"});
+}catch(e){}})();
+}
+</script>
+</body>
+</html>
