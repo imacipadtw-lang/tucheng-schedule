@@ -67,7 +67,7 @@ th{font-size:14px;color:var(--mute);font-weight:500}td.n{text-align:right;white-
 <section class="band herob"><div class="wrap hero">
   <div>
     <h1>116夏日樂學 <em>課程共編表</em><small>Tucheng Creators 土城英語AI小創客・15天下午・共60節</small></h1>
-    <p>四位老師平均分配，每天下午第6–9節由同一位老師主教整天：陳怡伶、吳韻如、黃詠裕各 4 天（16 節），陳怡璇 3 天（12 節，含 Day 15 成果發表）；陳怡伶、吳韻如、黃詠裕三人互為主教與助理教師；陳怡璇主教時由黃詠裕、陳怡伶擔任助理教師。每堂 2 位助理教師（規定每堂至多 1 位講師、2 位助理講師）。請找到自己的節次，填上課程名稱和大致的上課方式與教材，可照以前的教案寫。打完字點別處就會自動存檔，大家同步看得到。</p>
+    <p>四位老師平均分配，依序整段主教：Day 1–4 陳怡伶、Day 5–8 吳韻如、Day 9–12 黃詠裕（各 16 節），Day 13–15 陳怡璇（12 節，含 Day 15 成果發表）；陳怡伶、吳韻如、黃詠裕三人互為主教與助理教師；陳怡璇主教時由黃詠裕、陳怡伶擔任助理教師。每堂 2 位助理教師（規定每堂至多 1 位講師、2 位助理講師）。請找到自己的節次，填上課程名稱和大致的上課方式與教材，可照以前的教案寫。打完字點別處就會自動存檔，大家同步看得到。</p>
   </div>
   <svg class="map" id="map" viewBox="0 0 560 400" role="img" aria-label="四位老師的課程小島與已填節數"></svg>
 </div></section>
@@ -103,8 +103,8 @@ const did=i=>"d"+String(i+1).padStart(2,"0");
 // default: each day every teacher teaches one period, order rotates
 const TRIO=["yiling","yunru","yongyu"];
 const others=k=>k==="zuzhang"?["yongyu","yiling"]:TRIO.filter(x=>x!==k);
-// whole days: 陳怡伶、吳韻如、黃詠裕 each 4 days, 陳怡璇 the other 3 days (incl. Day 15 showcase)
-const SEQ="ABCDABCDABCABCD".split("").map(c=>T["ABCD".indexOf(c)].k);
+// Day1–4 陳怡伶, Day5–8 吳韻如, Day9–12 黃詠裕, Day13–15 陳怡璇 (Day 15 showcase)
+const SEQ="AAAABBBBCCCCDDD".split("").map(c=>T["ABCD".indexOf(c)].k);
 const days=DATES.map((d,i)=>{const k=SEQ[i];return{slots:[0,1,2,3].map(()=>({t:k,co:others(k),title:i===14?"成果發表會":"",desc:""}))}});
 const TARGET={yiling:16,yunru:16,yongyu:16,zuzhang:12};
 const normCo=(t,co)=>{const o=others(t);return Array.isArray(co)&&co.length===2?co.map((c,j)=>byK[c]?c:o[j]):o};
