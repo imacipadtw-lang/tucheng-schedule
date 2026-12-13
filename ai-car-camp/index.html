@@ -114,7 +114,10 @@ button{font:inherit;font-size:18px;font-weight:900;min-height:56px;border:0;bord
 {
   const FORM='https://formsubmit.co/ajax/c5c86916f0b3ce37fd42b5a31e03824a';
   const seat=document.getElementById('seat');
-  seat.insertAdjacentHTML('beforeend',Array.from({length:8},(_,i)=>`<option>${i+1}</option>`).join(''));
+  const SEATS={'三年甲班':8,'四年甲班':5,'五年甲班':6,'六年甲班':5};
+  const cls=document.getElementById('cls');
+  const fill=()=>{const n=SEATS[cls.value]||0;seat.innerHTML='<option value="">'+(n?'請選擇':'請先選班級')+'</option>'+Array.from({length:n},(_,i)=>`<option>${i+1}</option>`).join('');seat.disabled=!n};
+  cls.addEventListener('change',fill);fill();
   const f=document.getElementById('f'),err=document.getElementById('err'),btn=f.querySelector('button');
   f.addEventListener('submit',async e=>{
     e.preventDefault();
