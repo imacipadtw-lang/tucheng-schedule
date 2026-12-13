@@ -32,6 +32,14 @@ td.no{color:var(--sub)}
 .note{font-size:14px;color:var(--sub);margin:8px 0 0}
 #view{display:none}
 .scroll{overflow-x:auto}
+.tag.w{background:#FDECEA;color:#8C1D18}
+.tag{white-space:nowrap}
+#who td:nth-child(2),#rows td:nth-child(5){white-space:nowrap}
+.wait{background:#FDECEA;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:15px}
+.wait b{color:#8C1D18}
+tr.cls td{background:var(--bg);font-weight:900}
+.stats.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:480px){.stats.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -45,12 +53,19 @@ td.no{color:var(--sub)}
   </form>
   <section id="view">
     <div class="card">
-      <div class="stats">
+      <div class="stats four">
         <div class="stat yes"><b id="sYes">0</b>參加</div>
         <div class="stat"><b id="sNo">0</b>不參加</div>
-        <div class="stat"><b id="sAll">0</b>總回覆</div>
+        <div class="stat"><b id="sAll">0</b>已回覆</div>
+        <div class="stat"><b id="sWait">–</b>尚未填寫</div>
       </div>
       <p class="note" id="upd"></p>
+    </div>
+    <div class="card" id="whoCard" style="display:none">
+      <h2 style="margin:0 0 4px;font-size:19px">誰填了？（依班級座號對照姓名）</h2>
+      <p class="note" style="margin:0 0 10px">姓名只有輸入密碼後才看得到，家長填寫的頁面不會顯示。</p>
+      <p class="wait" id="waitList"></p>
+      <div class="scroll"><table><thead><tr><th>座號</th><th>姓名</th><th>狀態</th><th>回覆時間</th></tr></thead><tbody id="who"></tbody></table></div>
     </div>
     <div class="card">
       <h2 style="margin:0 0 10px;font-size:19px">各班參加人數</h2>
@@ -59,7 +74,7 @@ td.no{color:var(--sub)}
     <div class="card">
       <h2 style="margin:0 0 4px;font-size:19px">回覆明細（依回覆先後）</h2>
       <p class="note" style="margin:0 0 10px">同一班級座號回覆多次時，以最後一次為準，前面的會標示「已更新」。</p>
-      <div class="scroll"><table><thead><tr><th>順序</th><th>回覆時間</th><th>班級</th><th>座號</th><th>意願</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="scroll"><table><thead><tr><th>順序</th><th>回覆時間</th><th>班級</th><th>座號</th><th>姓名</th><th>意願</th></tr></thead><tbody id="rows"></tbody></table></div>
     </div>
   </section>
 </main>
@@ -73,8 +88,9 @@ td.no{color:var(--sub)}
     const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d.iv)},key,b64(d.ct));
     return JSON.parse(new TextDecoder().decode(pt));
   }
-  function show(data){
+  function show(data,roster){
     const list=data.rows;
+    const nm=r=>roster&&roster[r.cls]&&roster[r.cls][r.seat]||'';
     const last=new Map();list.forEach((r,i)=>last.set(r.cls+'|'+r.seat,i));
     const final=list.filter((r,i)=>last.get(r.cls+'|'+r.seat)===i);
     const yes=final.filter(r=>r.go==='參加').length;
@@ -84,8 +100,20 @@ td.no{color:var(--sub)}
     document.getElementById('upd').textContent='資料更新時間：'+data.updated+'（每小時自動更新）';
     const classes=['三年甲班','四年甲班','五年甲班','六年甲班'];
     document.getElementById('byCls').innerHTML=classes.map(c=>{const f=final.filter(r=>r.cls===c);const y=f.filter(r=>r.go==='參加').length;return `<tr><td>${c}</td><td>${y}</td><td>${f.length-y}</td></tr>`}).join('');
+    if(roster){
+      const fin=new Map(final.map(r=>[r.cls+'|'+r.seat,r]));let wait=[],html='';
+      for(const c of classes){const m=roster[c]||{};const seats=Object.keys(m).sort((a,b)=>a-b);
+        const done=seats.filter(x=>fin.has(c+'|'+x)).length;
+        html+=`<tr class="cls"><td colspan="4">${esc(c)}　已填 ${done}／${seats.length} 人</td></tr>`;
+        for(const x of seats){const r=fin.get(c+'|'+x);if(!r)wait.push(c.slice(0,1)+'年'+x+'號 '+m[x]);
+          html+=`<tr><td>${esc(x)}</td><td>${esc(m[x])}</td><td>${r?`<span class="tag ${r.go==='參加'?'y':'n'}">${esc(r.go)}</span>`:'<span class="tag w">尚未填寫</span>'}</td><td>${r?esc(r.time):''}</td></tr>`}}
+      document.getElementById('who').innerHTML=html;
+      document.getElementById('sWait').textContent=wait.length;
+      document.getElementById('waitList').innerHTML=wait.length?`<b>尚未填寫（${wait.length} 人）：</b>${wait.map(esc).join('、')}`:'<b style="color:#1E6B34">全部都填寫完畢了！</b>';
+      document.getElementById('whoCard').style.display='';
+    }
     let n=0;
-    document.getElementById('rows').innerHTML=list.map((r,i)=>{const cur=last.get(r.cls+'|'+r.seat)===i;const ord=cur&&r.go==='參加'?++n:'';return `<tr><td>${ord}</td><td>${esc(r.time)}</td><td>${esc(r.cls)}</td><td>${esc(r.seat)}</td><td>${cur?`<span class="tag ${r.go==='參加'?'y':'n'}">${esc(r.go)}</span>`:'<span class="note">已更新</span>'}</td></tr>`}).join('')||'<tr><td colspan="5" class="no">目前還沒有回覆</td></tr>';
+    document.getElementById('rows').innerHTML=list.map((r,i)=>{const cur=last.get(r.cls+'|'+r.seat)===i;const ord=cur&&r.go==='參加'?++n:'';return `<tr><td>${ord}</td><td>${esc(r.time)}</td><td>${esc(r.cls)}</td><td>${esc(r.seat)}</td><td>${esc(nm(r))}</td><td>${cur?`<span class="tag ${r.go==='參加'?'y':'n'}">${esc(r.go)}</span>`:'<span class="note">已更新</span>'}</td></tr>`}).join('')||'<tr><td colspan="6" class="no">目前還沒有回覆</td></tr>';
     document.getElementById('login').style.display='none';
     document.getElementById('view').style.display='block';
   }
@@ -95,7 +123,10 @@ td.no{color:var(--sub)}
       const res=await fetch('results.enc.json?t='+Date.now(),{cache:'no-store'});
       if(!res.ok)throw new Error('nofile');
       const d=await res.json();
-      show(await decrypt(document.getElementById('pw').value,d));
+      const pw=document.getElementById('pw').value,data=await decrypt(pw,d);
+      let roster=null;
+      try{const rr=await fetch('roster.enc.json?t='+Date.now(),{cache:'no-store'});if(rr.ok)roster=(await decrypt(pw,await rr.json())).roster}catch(_){}
+      show(data,roster);
     }catch(x){err.textContent=x.message==='nofile'?'目前還沒有結果資料。':'密碼錯誤，請再試一次。'}
   });
 }
