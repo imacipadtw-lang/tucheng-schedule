@@ -113,6 +113,26 @@ button{font:inherit;font-size:18px;font-weight:900;min-height:56px;border:0;bord
 .done p{text-align:start}
 .done .testnote{text-align:center;font-weight:700;background:light-dark(#FFF6DD,#3A2F12);border:1.5px solid var(--gold);border-radius:10px;padding:8px 12px;margin:0 0 12px}
 .again{width:100%;margin-top:12px;background:transparent!important;color:var(--ink)!important;border:1.5px solid var(--line);font-size:17px;min-height:50px}
+/* 送出後：整個畫面只留成功卡片，一個螢幕看完、不用捲動 */
+body.sent header,body.sent .hi,body.sent .limit,body.sent .adminlink{display:none}
+body.sent main{padding:10px;max-width:620px}
+body.sent .done.show{display:flex;flex-direction:column;margin:0;height:min(calc(100dvh - 20px),800px);padding:12px 16px 14px;overflow:auto}
+body.sent .done>*{flex:none}
+body.sent .scene.has3d{flex:1 1 0;min-height:104px;height:auto;margin:0 0 2px;display:flex;align-items:center}
+body.sent .has3d .medal{position:relative;left:auto;top:auto;flex:none;margin:0 0 0 4px;width:clamp(84px,24vw,128px);height:clamp(84px,24vw,128px)}
+body.sent .has3d .tick{left:clamp(66px,19vw,104px);top:calc(50% - clamp(46px,13vw,70px));width:30px;height:30px}
+body.sent .has3d .stage{position:relative;top:auto;flex:1 1 0;align-self:stretch;height:auto}
+body.sent .done h2{font-size:clamp(20px,5.6vw,26px);margin:0 0 2px}
+body.sent .thanks{font-size:16px;margin:0 0 8px;text-align:center}
+body.sent .sum{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px;padding:8px 10px;margin:0 0 8px}
+body.sent .sum div{flex-direction:column;align-items:center;gap:0;line-height:1.35}
+body.sent .sum dt{font-size:12px}
+body.sent .sum div:last-child{grid-column:1/-1;flex-direction:row;justify-content:center;gap:10px;align-items:baseline;font-size:14px}
+body.sent .done p{font-size:15px;line-height:1.5}
+body.sent .done .testnote{padding:4px 10px;margin:0 0 8px;font-size:14px}
+body.sent .done .note{font-size:13px;margin-top:6px!important}
+body.sent .again{min-height:44px;margin-top:8px}
+@media (max-height:620px){body.sent .done p{font-size:14px;line-height:1.4}body.sent .thanks{display:none}}
 .msg{background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-size:15px;white-space:pre-line}
 </style>
 <main>
@@ -190,7 +210,7 @@ button{font:inherit;font-size:18px;font-weight:900;min-height:56px;border:0;bord
     <p class="note" style="margin-top:14px">若需要更改，請按下方按鈕重新填寫，我們會以最後一次送出的回覆為準。</p>
     <button type="button" id="again" class="again">重新填寫</button>
   </section>
-  <p style="text-align:center;margin-top:28px;font-size:13px"><a href="admin.html" style="color:var(--sub)">管理者登入</a></p>
+  <p class="adminlink" style="text-align:center;margin-top:28px;font-size:13px"><a href="admin.html" style="color:var(--sub)">管理者登入</a></p>
 </main>
 
 <script>
@@ -251,7 +271,7 @@ const Car3D=(()=>{
     if('IntersectionObserver' in window)new IntersectionObserver(e=>{st.hidden=!e[0].isIntersecting}).observe(stage);
     return st;
   }
-  function size(st){const w=st.stage.clientWidth,h=st.stage.clientHeight;if(!w||!h)return;st.ren.setSize(w,h,false);st.cam.aspect=w/h;st.cam.updateProjectionMatrix()}
+  function size(st){const w=st.stage.clientWidth,h=st.stage.clientHeight;if(!w||!h)return;st.ren.setSize(w,h,false);st.cam.aspect=w/h;st.cam.fov=w/h<1.05?2*Math.atan(Math.tan(Math.PI*16/180)*1.05/(w/h))*180/Math.PI:32;st.cam.updateProjectionMatrix()}
   function frame(st,now){
     st.raf=requestAnimationFrame(n=>frame(st,n));if(!st.t0){st.t0=now;st.last=now}
     if(st.hidden){st.last=now;return}
@@ -303,7 +323,7 @@ const Car3D=(()=>{
       sc.querySelectorAll('b').forEach(x=>x.remove());
       const cols=['#F0B429','#2D5BA8','#1E8E3E','#E5484D','#8DB3F0'];
       for(let k=0;k<22;k++){const b=document.createElement('b');b.style.cssText=`left:${4+Math.random()*92}%;background:${cols[k%5]};animation-delay:${(.9+Math.random()*1.2).toFixed(2)}s;animation-duration:${(1.8+Math.random()*1.4).toFixed(2)}s`;sc.append(b)}
-      const d=$('done');d.classList.add('show');d.scrollIntoView({behavior:'smooth',block:'start'});d.focus({preventScroll:true});
+      const d=$('done');document.body.classList.add('sent');d.classList.add('show');scrollTo(0,0);d.focus({preventScroll:true});
       document.title='已成功送出｜AI自駕車科學營';
       Car3D.load().then(()=>{if(d.classList.contains('show')){sc.classList.add('has3d');if(!doneCar.start())sc.classList.remove('has3d')}}).catch(()=>{});
     }catch(_){
@@ -311,7 +331,7 @@ const Car3D=(()=>{
     }
   });
   document.getElementById('again').addEventListener('click',()=>{
-    document.getElementById('done').classList.remove('show');
+    document.getElementById('done').classList.remove('show');document.body.classList.remove('sent');
     doneCar.stop();document.getElementById('scene').classList.remove('has3d');
     f.reset();fill();btn.disabled=false;btn.textContent='送出';f.style.display='';
     document.title='AI自駕車科學營 參加意願';f.scrollIntoView({behavior:'smooth',block:'start'});
