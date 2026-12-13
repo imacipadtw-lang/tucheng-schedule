@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>管理者｜參加意願結果</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F8F9FB;--card:#fff;--ink:#14284B;--sub:#4A5468;--line:#C9D3E3;--navy:#14284B;--gold:#F0B429;--blue:#2D5BA8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans TC',sans-serif}
+header{background:var(--navy);color:#fff;padding:20px;border-bottom:6px dashed var(--gold)}
+header h1{margin:0;font-size:24px;max-width:720px;margin-inline:auto}
+main{max-width:720px;margin:0 auto;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+label{font-weight:700;display:block;margin-bottom:8px}
+input{width:100%;font:inherit;font-size:17px;min-height:48px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px}
+button{font:inherit;font-weight:900;font-size:17px;min-height:48px;border:0;border-radius:10px;background:var(--navy);color:#fff;padding:0 20px;margin-top:12px;width:100%;cursor:pointer}
+input:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.err{color:#B3261E;font-weight:700;min-height:1.4em;margin:8px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--bg);border-radius:10px;padding:12px;text-align:center}
+.stat b{display:block;font-size:30px;line-height:1.2}
+.stat.yes b{color:#8A5A00}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{background:var(--navy);color:#fff;font-weight:700}
+td.no{color:var(--sub)}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:13px;font-weight:700}
+.tag.y{background:#FFF3CF;color:#6B4600}.tag.n{background:#EEF2F8;color:var(--sub)}
+.note{font-size:14px;color:var(--sub);margin:8px 0 0}
+#view{display:none}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<header><h1>參加意願結果（管理者）</h1></header>
+<main>
+  <form class="card" id="login">
+    <label for="pw">請輸入管理者密碼</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <button type="submit">查看結果</button>
+    <p class="err" id="err" role="alert"></p>
+  </form>
+  <section id="view">
+    <div class="card">
+      <div class="stats">
+        <div class="stat yes"><b id="sYes">0</b>參加</div>
+        <div class="stat"><b id="sNo">0</b>不參加</div>
+        <div class="stat"><b id="sAll">0</b>總回覆</div>
+      </div>
+      <p class="note" id="upd"></p>
+    </div>
+    <div class="card">
+      <h2 style="margin:0 0 10px;font-size:19px">各班參加人數</h2>
+      <div class="scroll"><table><thead><tr><th>班級</th><th>參加</th><th>不參加</th></tr></thead><tbody id="byCls"></tbody></table></div>
+    </div>
+    <div class="card">
+      <h2 style="margin:0 0 4px;font-size:19px">回覆明細（依回覆先後）</h2>
+      <p class="note" style="margin:0 0 10px">同一班級座號回覆多次時，以最後一次為準，前面的會標示「已更新」。</p>
+      <div class="scroll"><table><thead><tr><th>順序</th><th>回覆時間</th><th>班級</th><th>座號</th><th>意願</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+  </section>
+</main>
+<script>
+{
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  async function decrypt(pw,d){
+    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(d.salt),iterations:d.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d.iv)},key,b64(d.ct));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+  function show(data){
+    const list=data.rows;
+    const last=new Map();list.forEach((r,i)=>last.set(r.cls+'|'+r.seat,i));
+    const final=list.filter((r,i)=>last.get(r.cls+'|'+r.seat)===i);
+    const yes=final.filter(r=>r.go==='參加').length;
+    document.getElementById('sYes').textContent=yes;
+    document.getElementById('sNo').textContent=final.length-yes;
+    document.getElementById('sAll').textContent=final.length;
+    document.getElementById('upd').textContent='資料更新時間：'+data.updated+'（每小時自動更新）';
+    const classes=['三年甲班','四年甲班','五年甲班','六年甲班'];
+    document.getElementById('byCls').innerHTML=classes.map(c=>{const f=final.filter(r=>r.cls===c);const y=f.filter(r=>r.go==='參加').length;return `<tr><td>${c}</td><td>${y}</td><td>${f.length-y}</td></tr>`}).join('');
+    let n=0;
+    document.getElementById('rows').innerHTML=list.map((r,i)=>{const cur=last.get(r.cls+'|'+r.seat)===i;const ord=cur&&r.go==='參加'?++n:'';return `<tr><td>${ord}</td><td>${esc(r.time)}</td><td>${esc(r.cls)}</td><td>${esc(r.seat)}</td><td>${cur?`<span class="tag ${r.go==='參加'?'y':'n'}">${esc(r.go)}</span>`:'<span class="note">已更新</span>'}</td></tr>`}).join('')||'<tr><td colspan="5" class="no">目前還沒有回覆</td></tr>';
+    document.getElementById('login').style.display='none';
+    document.getElementById('view').style.display='block';
+  }
+  document.getElementById('login').addEventListener('submit',async e=>{
+    e.preventDefault();const err=document.getElementById('err');err.textContent='';
+    try{
+      const res=await fetch('results.enc.json?t='+Date.now(),{cache:'no-store'});
+      if(!res.ok)throw new Error('nofile');
+      const d=await res.json();
+      show(await decrypt(document.getElementById('pw').value,d));
+    }catch(x){err.textContent=x.message==='nofile'?'目前還沒有結果資料。':'密碼錯誤，請再試一次。'}
+  });
+}
+</script>
+</body>
+</html>
