@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI自駕車科學營 參加意願</title>
-<meta name="claude:search" content="國小中高年級科學營的線上參加意願表。家長用下拉選單選班級與座號，勾選參加或不參加，按送出後會打開 LINE，把結果傳給學校官方帳號。深藍與金黃配色的手機版表單。">
+<meta name="claude:search" content="國小中高年級科學營的線上參加意願表。家長用下拉選單選班級與座號，勾選參加或不參加，按送出後畫面顯示感謝訊息。深藍與金黃配色的手機版表單。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -77,7 +77,7 @@ button{font:inherit;font-size:18px;font-weight:900;min-height:56px;border:0;bord
   </section>
   <div class="limit" role="note">
     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#B07A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-    <div><b>名額有限，請盡早回覆！</b>若報名人數超過名額，將依報名先後順序錄取。</div>
+    <div><b>名額有限，請盡早回覆！</b>本線上調查先統計人數，若超過名額，將依線上回覆的先後順序錄取。後續會再發送紙本同意書，請家長簽名確認。</div>
   </div>
   <form id="f" novalidate>
     <p class="note">為保護隱私，只需選擇孩子的班級與座號，不用填姓名。</p>
@@ -100,33 +100,39 @@ button{font:inherit;font-size:18px;font-weight:900;min-height:56px;border:0;bord
     </fieldset>
     <p class="err" id="err" role="alert"></p>
     <button type="submit">送出</button>
-    <p class="note">按「送出」後會打開 LINE 的「土城國小通知」，訊息已經幫您填好，再按一次傳送就完成了。</p>
+    
   </form>
   <section class="done" id="done" aria-live="polite">
-    <h2>差最後一步！</h2>
-    <p class="note" style="font-size:16px">如果 LINE 沒有自動打開，請按下面的綠色按鈕，再按「傳送」。</p>
-    <a id="go" href="#">打開 LINE 傳送</a>
-    <div class="msg" id="msg"></div>
+    <h2 id="dh">已收到您的回覆，謝謝您！</h2>
+    <p style="margin:0 0 8px">本次線上調查先統計參加人數，錄取將依線上回覆的先後順序為準。</p>
+    <p style="margin:0">後續學校會再發送紙本「報名表暨家長同意書」，麻煩家長簽名確認後交回，謝謝您的支持與配合！</p>
   </section>
+  <p style="text-align:center;margin-top:28px;font-size:13px"><a href="https://mail.google.com/mail/u/0/#search/%E5%8F%83%E5%8A%A0%E6%84%8F%E9%A1%98+AI%E8%87%AA%E9%A7%95%E8%BB%8A" style="color:var(--sub)">管理者登入</a></p>
 </main>
 
 <script>
 {
-  const OA='@898bjead';
+  const FORM='https://formsubmit.co/ajax/c5c86916f0b3ce37fd42b5a31e03824a';
   const seat=document.getElementById('seat');
   seat.insertAdjacentHTML('beforeend',Array.from({length:30},(_,i)=>`<option>${i+1}</option>`).join(''));
-  const f=document.getElementById('f'),err=document.getElementById('err');
-  f.addEventListener('submit',e=>{
+  const f=document.getElementById('f'),err=document.getElementById('err'),btn=f.querySelector('button');
+  f.addEventListener('submit',async e=>{
     e.preventDefault();
     const c=document.getElementById('cls').value,s=seat.value,g=(f.querySelector('input[name=go]:checked')||{}).value;
     if(!c||!s||!g){err.textContent='請選好班級、座號，並勾選參加或不參加。';return}
-    err.textContent='';
-    const text=`【AI自駕車科學營 參加意願】\n班級：${c}\n座號：${s}號\n意願：${g}`;
-    const url='https://line.me/R/oaMessage/'+encodeURIComponent(OA)+'/?'+encodeURIComponent(text);
-    document.getElementById('msg').textContent=text;
-    const a=document.getElementById('go');a.href=url;
-    document.getElementById('done').classList.add('show');
-    try{window.top.location.href=url}catch(_){try{location.href=url}catch(__){}}
+    err.textContent='';btn.disabled=true;btn.textContent='送出中…';
+    const now=new Date(),p=n=>String(n).padStart(2,'0');
+    const t=`${now.getFullYear()}/${p(now.getMonth()+1)}/${p(now.getDate())} ${p(now.getHours())}:${p(now.getMinutes())}:${p(now.getSeconds())}`;
+    try{
+      const res=await fetch(FORM,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body:JSON.stringify({_subject:`【AI自駕車科學營】參加意願：${c} ${s}號 ${g}`,'班級':c,'座號':s,'意願':g,'填寫時間':t,_template:'table',_captcha:'false'})});
+      const j=await res.json().catch(()=>({}));
+      if(!res.ok||String(j.success)!=='true') throw new Error('fail');
+      f.style.display='none';
+      const d=document.getElementById('done');d.classList.add('show');d.scrollIntoView({behavior:'smooth',block:'start'});
+    }catch(_){
+      btn.disabled=false;btn.textContent='送出';err.textContent='網路不穩，送出失敗，請稍後再按一次「送出」。';
+    }
   });
 }
 </script>
