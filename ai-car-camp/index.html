@@ -61,6 +61,36 @@ button{font:inherit;font-size:18px;font-weight:900;min-height:56px;border:0;bord
 .done.show{display:block}
 .done h2{margin:0 0 8px;font-size:22px}
 .done a{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;background:#06C755;color:#fff;font-weight:900;text-decoration:none;margin:12px 0}
+.done{text-align:center;border:2px solid #1E8E3E;padding:28px 20px}
+.done:focus{outline:none}
+.scene{position:relative;height:206px;margin:-8px -8px 8px;perspective:700px;overflow:hidden}
+.medal{position:absolute;left:50%;top:12px;width:132px;height:132px;margin-left:-66px;transform-style:preserve-3d;animation:spin 1.7s cubic-bezier(.2,.7,.2,1) both,sway 6s ease-in-out 1.7s infinite}
+.medal i{position:absolute;inset:0;border-radius:50%;background:#B8860B}
+.face{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;display:grid;place-items:center}
+.front{transform:translateZ(7px);background:radial-gradient(circle at 30% 22%,#FFF1BF,#F6C445 50%,#D99A12);box-shadow:inset 0 0 0 5px #FFDF80,inset 0 0 0 7px #B8860B}
+.front::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:36%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:shine 3.2s ease-in-out 1.8s infinite}
+.back{transform:rotateY(180deg) translateZ(7px);background:radial-gradient(circle at 30% 22%,#4CC271,#1E8E3E 60%,#14692C);box-shadow:inset 0 0 0 5px #7BD88F}
+.tick{position:absolute;left:calc(50% + 44px);top:4px;width:42px;height:42px;animation:pop .45s cubic-bezier(.3,1.6,.5,1) 1.5s both}
+.carw{position:absolute;left:50%;bottom:8px;margin-left:-33px;animation:drive 1.9s cubic-bezier(.2,.8,.3,1) .5s both}
+.car{display:block;overflow:visible;animation:bob .5s ease-in-out infinite alternate}
+.car .eye{animation:blink 1.6s steps(1) infinite}
+.road{position:absolute;left:0;right:0;bottom:4px;border-top:4px dashed var(--gold)}
+.scene b{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;opacity:0;animation:fall 2.4s ease-in forwards}
+@keyframes spin{from{transform:translateY(-50px) rotateY(-900deg) scale(.35);opacity:0}25%{opacity:1}to{transform:rotateY(0) scale(1);opacity:1}}
+@keyframes sway{0%,50%,100%{transform:rotateY(0) rotateX(0)}25%{transform:rotateY(22deg) rotateX(5deg)}75%{transform:rotateY(-22deg) rotateX(-5deg)}}
+@keyframes shine{0%,55%{left:-60%}100%{left:130%}}
+@keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes drive{from{transform:translateX(-260px)}to{transform:translateX(0)}}
+@keyframes bob{to{transform:translateY(-2px)}}
+@keyframes blink{0%,100%{fill:#fff}50%{fill:#7FE3FF}}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(215px) rotate(540deg)}}
+.done h2{color:light-dark(#1E8E3E,#7BD88F);font-size:24px}
+.thanks{font-size:17px;font-weight:700;margin:0 0 14px}
+.sum{display:grid;gap:6px;text-align:start;background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:12px 16px;margin:0 0 16px}
+.sum div{display:flex;justify-content:space-between;gap:12px}
+.sum dt{color:var(--sub)}.sum dd{margin:0;font-weight:700}
+.done p{text-align:start}
+.again{width:100%;margin-top:12px;background:transparent!important;color:var(--ink)!important;border:1.5px solid var(--line);font-size:17px;min-height:50px}
 .msg{background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-size:15px;white-space:pre-line}
 </style>
 <main>
@@ -105,10 +135,35 @@ button{font:inherit;font-size:18px;font-weight:900;min-height:56px;border:0;bord
     <button type="submit">送出</button>
     
   </form>
-  <section class="done" id="done" aria-live="polite">
-    <h2 id="dh">已收到您的回覆，謝謝您！</h2>
-    <p style="margin:0 0 8px">本次線上調查先統計參加人數，錄取將依線上回覆的先後順序為準。</p>
-    <p style="margin:0">後續學校會再發送紙本「報名表暨家長同意書」，麻煩家長簽名確認後交回，謝謝您的支持與配合！</p>
+  <section class="done" id="done" role="status" aria-live="polite" tabindex="-1">
+    <div class="scene" id="scene" aria-hidden="true">
+      <div class="medal" id="medal">
+        <div class="face front"><svg viewBox="0 0 120 120" width="100%" height="100%">
+          <text x="60" y="37" text-anchor="middle" font-size="18" font-weight="900" fill="#14284B" letter-spacing="2">土城國小</text>
+          <g transform="translate(27 44)"><use href="#car"/></g>
+          <text x="60" y="103" text-anchor="middle" font-size="11.5" font-weight="700" fill="#14284B" letter-spacing="1">AI自駕車科學營</text>
+        </svg></div>
+        <div class="face back"><svg viewBox="0 0 64 64" width="70%" height="70%"><path d="M17 33l10 10 20-22" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      </div>
+      <div class="tick"><svg viewBox="0 0 64 64" width="100%" height="100%"><circle cx="32" cy="32" r="30" fill="#1E8E3E" stroke="#fff" stroke-width="4"/><path d="M19 33l9 9 17-19" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="carw"><svg class="car" viewBox="0 0 66 42" width="66" height="42">
+        <defs><g id="car"><path d="M30 6V1" stroke="#14284B" stroke-width="2.5" stroke-linecap="round"/><circle cx="30" cy="1.5" r="2.5" fill="#E5484D"/><rect x="3" y="6" width="58" height="24" rx="9" fill="#F0B429" stroke="#14284B" stroke-width="3"/><rect x="10" y="11" width="24" height="10" rx="5" fill="#14284B"/><circle class="eye" cx="46" cy="16" r="3.5" fill="#fff"/><circle cx="18" cy="32" r="7" fill="#fff" stroke="#14284B" stroke-width="3"/><circle cx="46" cy="32" r="7" fill="#fff" stroke="#14284B" stroke-width="3"/></g></defs>
+        <use href="#car"/></svg></div>
+      <div class="road"></div>
+    </div>
+    <h2 id="dh">您的回覆已成功送出！</h2>
+    <p class="thanks">謝謝您撥空填寫，我們已經收到了。</p>
+    <dl class="sum">
+      <div><dt>班級</dt><dd id="s-cls"></dd></div>
+      <div><dt>座號</dt><dd id="s-seat"></dd></div>
+      <div><dt>意願</dt><dd id="s-go"></dd></div>
+      <div><dt>送出時間</dt><dd id="s-time"></dd></div>
+    </dl>
+    <p id="d-yes" style="margin:0 0 8px">本次線上調查先統計參加人數，若超過名額，將依線上回覆的先後順序錄取。後續學校會再發送紙本「報名表暨家長同意書」，麻煩家長簽名確認後交回。</p>
+    <p id="d-no" style="margin:0 0 8px;display:none">謝謝您告訴我們，未來若有其他適合的活動，也會再與您分享。</p>
+    <p style="margin:0">感謝您的支持與配合，祝闔家平安順心！</p>
+    <p class="note" style="margin-top:14px">若需要更改，請按下方按鈕重新填寫，我們會以最後一次送出的回覆為準。</p>
+    <button type="button" id="again" class="again">重新填寫</button>
   </section>
   <p style="text-align:center;margin-top:28px;font-size:13px"><a href="admin.html" style="color:var(--sub)">管理者登入</a></p>
 </main>
@@ -135,10 +190,24 @@ button{font:inherit;font-size:18px;font-weight:900;min-height:56px;border:0;bord
       const j=await res.json().catch(()=>({}));
       if(!res.ok||String(j.success)!=='true') throw new Error('fail');
       f.style.display='none';
-      const d=document.getElementById('done');d.classList.add('show');d.scrollIntoView({behavior:'smooth',block:'start'});
+      const $=id=>document.getElementById(id);
+      $('s-cls').textContent=c;$('s-seat').textContent=s+' 號';$('s-go').textContent=g;$('s-time').textContent=t;
+      $('d-yes').style.display=g==='參加'?'':'none';$('d-no').style.display=g==='參加'?'none':'';
+      const sc=$('scene'),md=$('medal');
+      if(!md.querySelector('i'))for(let z=-6;z<=6;z+=2){const i=document.createElement('i');i.style.transform=`translateZ(${z}px)`;md.prepend(i)}
+      sc.querySelectorAll('b').forEach(x=>x.remove());
+      const cols=['#F0B429','#2D5BA8','#1E8E3E','#E5484D','#8DB3F0'];
+      for(let k=0;k<22;k++){const b=document.createElement('b');b.style.cssText=`left:${4+Math.random()*92}%;background:${cols[k%5]};animation-delay:${(.9+Math.random()*1.2).toFixed(2)}s;animation-duration:${(1.8+Math.random()*1.4).toFixed(2)}s`;sc.append(b)}
+      const d=$('done');d.classList.add('show');d.scrollIntoView({behavior:'smooth',block:'start'});d.focus({preventScroll:true});
+      document.title='已成功送出｜AI自駕車科學營';
     }catch(_){
       btn.disabled=false;btn.textContent='送出';err.textContent='網路不穩，送出失敗，請稍後再按一次「送出」。';
     }
+  });
+  document.getElementById('again').addEventListener('click',()=>{
+    document.getElementById('done').classList.remove('show');
+    f.reset();fill();btn.disabled=false;btn.textContent='送出';f.style.display='';
+    document.title='AI自駕車科學營 參加意願';f.scrollIntoView({behavior:'smooth',block:'start'});
   });
 }
 </script>
