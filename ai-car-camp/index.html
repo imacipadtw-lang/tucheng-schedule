@@ -306,11 +306,18 @@ const Car3D=(()=>{
     Car3D.load().catch(()=>{});
     const now=new Date(),p=n=>String(n).padStart(2,'0');
     const t=`${now.getFullYear()}/${p(now.getMonth()+1)}/${p(now.getDate())} ${p(now.getHours())}:${p(now.getMinutes())}:${p(now.getSeconds())}`;
+    /* FormSubmit 有時信已寄出、卻很久才回應，家長會以為失敗而重按。
+       等候超過 SLOW 毫秒就當作已送出（請勿重複送出）；明確失敗才顯示錯誤。 */
+    const SLOW=12000;
+    const hint=setTimeout(()=>{btn.textContent='送出中，請稍候，不用重按…'},4000);
     try{
-      const res=await fetch(FORM,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
-        body:JSON.stringify({_subject:`【AI自駕車科學營】參加意願：${c} ${s}號 ${g}`,'班級':c,'座號':s,'意願':g,'填寫時間':t,_template:'table',_captcha:'false'})});
-      const j=await res.json().catch(()=>({}));
-      if(!res.ok||String(j.success)!=='true') throw new Error('fail');
+      const send=fetch(FORM,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body:JSON.stringify({_subject:`【AI自駕車科學營】參加意願：${c} ${s}號 ${g}`,'班級':c,'座號':s,'意願':g,'填寫時間':t,_template:'table',_captcha:'false'})})
+        .then(async res=>{const j=await res.json().catch(()=>({}));if(!res.ok||String(j.success)!=='true')throw new Error('fail');return 'ok'});
+      const how=await Promise.race([send,new Promise(ok=>setTimeout(()=>ok('slow'),SLOW))]);
+      clearTimeout(hint);
+      document.getElementById('dh').textContent=how==='slow'?'您的回覆已送出！':'您的回覆已成功送出！';
+      document.querySelector('.thanks').textContent=how==='slow'?'系統確認較慢，但回覆已經送出，請不要重複送出。':'謝謝您撥空填寫，我們已經收到了。';
       f.style.display='none';
       const $=id=>document.getElementById(id);
       $('s-cls').textContent=c;$('s-seat').textContent=s+' 號';$('s-go').textContent=g;$('s-time').textContent=t;
@@ -324,7 +331,7 @@ const Car3D=(()=>{
       document.title='已成功送出｜AI自駕車科學營';
       Car3D.load().then(()=>{if(d.classList.contains('show')){sc.classList.add('has3d');if(!doneCar.start())sc.classList.remove('has3d')}}).catch(()=>{});
     }catch(_){
-      btn.disabled=false;btn.textContent='送出';err.textContent='網路不穩，送出失敗，請稍後再按一次「送出」。';
+      clearTimeout(hint);btn.disabled=false;btn.textContent='送出';err.textContent='網路不穩，送出失敗，請稍後再按一次「送出」。';
     }
   });
   document.getElementById('again').addEventListener('click',()=>{
