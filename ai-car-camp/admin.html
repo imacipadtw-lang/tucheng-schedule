@@ -98,7 +98,7 @@ tr.cls td{background:var(--bg);font-weight:900}
     document.getElementById('sNo').textContent=final.length-yes;
     document.getElementById('sAll').textContent=final.length;
     document.getElementById('upd').textContent='資料更新時間：'+data.updated+'（每小時自動更新）';
-    const classes=['三年甲班','四年甲班','五年甲班','六年甲班'];
+    const classes=['四年甲班','五年甲班','六年甲班'];
     document.getElementById('byCls').innerHTML=classes.map(c=>{const f=final.filter(r=>r.cls===c);const y=f.filter(r=>r.go==='參加').length;return `<tr><td>${c}</td><td>${y}</td><td>${f.length-y}</td></tr>`}).join('');
     if(roster){
       const fin=new Map(final.map(r=>[r.cls+'|'+r.seat,r]));let wait=[],html='';
