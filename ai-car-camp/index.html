@@ -7,7 +7,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>AI自駕車科學營 參加意願</title>
-<meta name="claude:search" content="國小四至六年級科學營的線上參加意願表。家長用下拉選單選班級與座號，勾選參加或不參加，按送出後畫面顯示感謝訊息。深藍與金黃配色的手機版表單。">
+<meta name="claude:search" content="國小三至六年級科學營的線上參加意願表。家長用下拉選單選班級與座號，勾選參加或不參加，按送出後畫面顯示感謝訊息。深藍與金黃配色的手機版表單。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -46,7 +46,7 @@ header h1 span{color:var(--gold)}
   <div class="facts">
     <div><b>日期</b>116年1月21日（星期四）09:00–16:00</div>
     <div><b>地點</b>土城國小電腦教室</div>
-    <div><b>對象</b>四至六年級學生</div>
+    <div><b>對象</b>三至六年級學生</div>
     <div><b>費用</b>全程免費，提供午餐，還有禮品和小點心</div>
   </div>
 </div></header>
@@ -147,8 +147,8 @@ body.sent .again{min-height:44px;margin-top:8px}
   <section class="hi">
     <p class="lead">親愛的家長您好：</p>
     <p>國立臺北教育大學資訊科學系特別到土城國小舉辦「動手做工作坊」！孩子們將認識人工智慧、訓練 AI 影像辨識模型，再親手寫簡易程式，讓自駕車聽懂指令、自己上路。</p>
-    <p>一整天在玩中學、做中學，激發創意與學習興趣，培養未來需要的科技素養。誠摯邀請四至六年級的孩子一起來體驗！</p>
-    <p class="note" style="font-size:15px">本次課程包含電腦操作與簡易程式設計，主辦單位規劃以四至六年級學生為參加對象，敬請一至三年級家長見諒；未來若有適合的活動，也會再與您分享。</p>
+    <p>一整天在玩中學、做中學，激發創意與學習興趣，培養未來需要的科技素養。誠摯邀請三至六年級的孩子一起來體驗！</p>
+    <p class="note" style="font-size:15px">本次課程包含電腦操作與簡易程式設計，主辦單位規劃以中高年級學生為參加對象，敬請低年級家長見諒；未來若有適合該年級的活動，也會再與您分享。</p>
   </section>
   <div class="limit" role="note">
     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#B07A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
@@ -160,7 +160,7 @@ body.sent .again{min-height:44px;margin-top:8px}
       <div><label for="cls">班級</label>
         <select id="cls" required>
           <option value="">請選擇</option>
-          <option>四年甲班</option><option>五年甲班</option><option>六年甲班</option>
+          <option>三年甲班</option><option>四年甲班</option><option>五年甲班</option><option>六年甲班</option>
         </select></div>
       <div><label for="seat">座號</label>
         <select id="seat" required><option value="">請選擇</option></select></div>
@@ -291,7 +291,7 @@ const Car3D=(()=>{
 {
   const FORM='https://formsubmit.co/ajax/c5c86916f0b3ce37fd42b5a31e03824a';
   const seat=document.getElementById('seat');
-  const SEATS={'四年甲班':5,'五年甲班':6,'六年甲班':5};
+  const SEATS={'三年甲班':8,'四年甲班':5,'五年甲班':6,'六年甲班':5};
   const cls=document.getElementById('cls');
   const fill=()=>{const n=SEATS[cls.value]||0;seat.innerHTML='<option value="">'+(n?'請選擇':'請先選班級')+'</option>'+Array.from({length:n},(_,i)=>`<option>${i+1}</option>`).join('');seat.disabled=!n};
   cls.addEventListener('change',fill);fill();
