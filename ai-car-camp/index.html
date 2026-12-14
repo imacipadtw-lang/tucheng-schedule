@@ -162,7 +162,6 @@ body.sent .again{min-height:44px;margin-top:8px}
           <option value="">請選擇</option>
           <option>三年甲班</option>
           <option>四年甲班</option><option>五年甲班</option><option>六年甲班</option>
-          <option value="測試">測試（老師測試用）</option>
         </select></div>
       <div><label for="seat">座號</label>
         <select id="seat" required><option value="">請選擇</option></select></div>
@@ -203,7 +202,6 @@ body.sent .again{min-height:44px;margin-top:8px}
       <div><dt>意願</dt><dd id="s-go"></dd></div>
       <div><dt>送出時間</dt><dd id="s-time"></dd></div>
     </dl>
-    <p id="d-test" class="testnote" style="display:none">這是一筆測試回覆，不會列入正式統計。</p>
     <p id="d-yes" style="margin:0 0 8px">本次線上調查先統計參加人數，若超過名額，將依線上回覆的先後順序錄取。後續學校會再發送紙本「報名表暨家長同意書」，麻煩家長簽名確認後交回。</p>
     <p id="d-no" style="margin:0 0 8px;display:none">謝謝您告訴我們，未來若有其他適合的活動，也會再與您分享。</p>
     <p style="margin:0">感謝您的支持與配合，祝闔家平安順心！</p>
@@ -294,9 +292,9 @@ const Car3D=(()=>{
 {
   const FORM='https://formsubmit.co/ajax/c5c86916f0b3ce37fd42b5a31e03824a';
   const seat=document.getElementById('seat');
-  const SEATS={'三年甲班':8,'四年甲班':5,'五年甲班':6,'六年甲班':5,'測試':1};
+  const SEATS={'三年甲班':8,'四年甲班':5,'五年甲班':6,'六年甲班':5};
   const cls=document.getElementById('cls');
-  const fill=()=>{const n=SEATS[cls.value]||0;seat.innerHTML='<option value="">'+(n?'請選擇':'請先選班級')+'</option>'+Array.from({length:n},(_,i)=>`<option>${cls.value==='測試'?'測試':''}${i+1}</option>`).join('');seat.disabled=!n};
+  const fill=()=>{const n=SEATS[cls.value]||0;seat.innerHTML='<option value="">'+(n?'請選擇':'請先選班級')+'</option>'+Array.from({length:n},(_,i)=>`<option>${i+1}</option>`).join('');seat.disabled=!n};
   cls.addEventListener('change',fill);fill();
   const doneCar=Car3D.make(document.getElementById('stage'));
   addEventListener('load',()=>{Car3D.load().then(()=>{const h=document.getElementById('hcar');h.classList.add('on');if(!Car3D.make(h).start())h.classList.remove('on')}).catch(()=>{})});
@@ -316,7 +314,7 @@ const Car3D=(()=>{
       if(!res.ok||String(j.success)!=='true') throw new Error('fail');
       f.style.display='none';
       const $=id=>document.getElementById(id);
-      $('s-cls').textContent=c;$('s-seat').textContent=s+' 號';$('d-test').style.display=c==='測試'?'':'none';$('s-go').textContent=g;$('s-time').textContent=t;
+      $('s-cls').textContent=c;$('s-seat').textContent=s+' 號';$('s-go').textContent=g;$('s-time').textContent=t;
       $('d-yes').style.display=g==='參加'?'':'none';$('d-no').style.display=g==='參加'?'none':'';
       const sc=$('scene'),md=$('medal');
       if(!md.querySelector('i'))for(let z=-13;z<=-1;z+=2){const i=document.createElement('i');i.style.transform=`translateZ(${z}px)`;md.prepend(i)}
