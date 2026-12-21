@@ -40,6 +40,63 @@ td.no{color:var(--sub)}
 tr.cls td{background:var(--bg);font-weight:900}
 .stats.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:480px){.stats.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sheet{padding:0;overflow:hidden;border:0;box-shadow:0 6px 24px rgba(20,40,75,.10)}
+.sheet .band{position:relative;background:linear-gradient(135deg,#14284B 0%,#1F3D73 100%);color:#fff;padding:18px 20px 30px}
+.sheet .band::after{content:"";position:absolute;left:0;right:0;bottom:12px;height:4px;background:repeating-linear-gradient(90deg,#F0B429 0 22px,transparent 22px 38px)}
+.sheet .kicker{font-size:12px;letter-spacing:.18em;opacity:.8;font-weight:700}
+.sheet .band h2{margin:4px 0 0;font-size:26px;font-weight:900;letter-spacing:.04em}
+.sheet .band h2 small{font-size:16px;font-weight:700;opacity:.85;margin-left:6px}
+.sheet .band{padding-right:230px;min-height:128px}
+.sheet .av{position:absolute;right:12px;top:8px;width:210px;height:auto}
+@media (max-width:560px){.sheet .band{padding-right:20px;padding-top:110px}.sheet .av{left:50%;right:auto;transform:translateX(-50%);width:190px}}
+.sheet .body{padding:18px 20px 20px}
+.sheet .letter{margin:0 0 10px;line-height:1.85;font-size:15.5px}
+.sheet .letter b{color:#14284B}.sheet .letter b.w{color:#C0272D}
+.sheet .road{margin:16px 0 6px;display:flex;align-items:center;gap:12px}
+.sheet .track{position:relative;flex:1;height:26px;background:#2E3440;border-radius:13px;overflow:visible}
+.sheet .track::before{content:"";position:absolute;left:12px;right:12px;top:12px;height:2px;background:repeating-linear-gradient(90deg,#fff 0 10px,transparent 10px 18px);opacity:.7}
+.sheet .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#30A46C,#5BC98A);border-radius:13px}
+.sheet .car{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:24px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.sheet .pct{font-weight:900;font-size:18px;white-space:nowrap;color:#14284B}
+.sheet .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 14px}
+.sheet .chip{border-radius:12px;padding:8px 10px;text-align:center;font-size:13px;font-weight:700;border:1.5px solid}
+.sheet .chip b{display:block;font-size:24px;line-height:1.2}
+.sheet .chip.g{background:#E9F7EF;border-color:#9ED9B6;color:#1E6B42}
+.sheet .chip.n{background:#F1F3F7;border-color:#CBD2DE;color:#4A5468}
+.sheet .chip.r{background:#FDECEC;border-color:#F3A9AB;color:#B3262C}
+.sheet table{font-size:16px;border-collapse:separate;border-spacing:0 6px;margin-top:-6px}
+.sheet th{background:transparent;color:#4A5468;font-size:13px;font-weight:700;letter-spacing:.06em;border:0;padding:2px 10px;text-align:left}
+.sheet th.c{text-align:center}
+.sheet td{background:#F6F8FB;border:0;padding:9px 10px}
+.sheet td:first-child{border-radius:12px 0 0 12px;border-left:6px solid #30A46C}
+.sheet td:last-child{border-radius:0 12px 12px 0}
+.sheet tr.no td:first-child{border-left-color:#9AA4B5}
+.sheet tr.miss td{background:#FDECEC}
+.sheet tr.miss td:first-child{border-left-color:#E5484D}
+.sheet td.c{text-align:center}
+.sheet .seat{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#14284B;color:#fff;font-weight:900;font-size:15px}
+.sheet td.nm{font-weight:900;font-size:17px;letter-spacing:.06em;white-space:nowrap}
+@media (max-width:480px){.sheet .body{padding:16px 12px}.sheet td,.sheet th{padding-left:6px;padding-right:6px}.sheet td.nm{font-size:16px;letter-spacing:0}.sheet .st{padding:3px 8px}}
+.sheet .st{display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border-radius:999px;font-weight:900;font-size:14px;white-space:nowrap}
+.sheet .st::before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor}
+.sheet .st.g{background:#DDF3E6;color:#1E6B42}
+.sheet .st.n{background:#E6EAF0;color:#4A5468}
+.sheet .st.r{background:#fff;color:#C0272D;border:1.5px solid #F3A9AB}
+.sheet .box{display:inline-block;width:22px;height:22px;border:2px solid #14284B;border-radius:6px;background:#fff;vertical-align:middle}
+.sheet .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#4A5468;margin:4px 0 0}
+.sheet .foot{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:12px;border-top:1.5px dashed #C9D3E3;font-size:13px;color:#4A5468}
+.sheet .foot .sign{font-size:15px;color:#14284B;font-weight:700}
+@media print{
+  @page{size:A4;margin:10mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff}
+  header,#login,.noprint,#view>.card{display:none!important}
+  main{max-width:none;padding:0}
+  #view{display:block!important}
+  .sheet{box-shadow:none;border-radius:14px;margin:0;break-after:page;page-break-after:always;break-inside:avoid}
+  .sheet:last-child{break-after:auto;page-break-after:auto}
+  .scroll{overflow:visible}
+}
 </style>
 </head>
 <body>
@@ -61,12 +118,14 @@ tr.cls td{background:var(--bg);font-weight:900}
       </div>
       <p class="note" id="upd"></p>
     </div>
-    <div class="card" id="whoCard" style="display:none">
-      <h2 style="margin:0 0 4px;font-size:19px">誰填了？（依班級座號對照姓名）</h2>
+    <div class="card noprint" id="whoCard" style="display:none">
+      <h2 style="margin:0 0 4px;font-size:19px">給各班導師的追蹤表</h2>
       <p class="note" style="margin:0 0 10px">姓名只有輸入密碼後才看得到，家長填寫的頁面不會顯示。</p>
       <p class="wait" id="waitList"></p>
-      <div class="scroll"><table><thead><tr><th>座號</th><th>姓名</th><th>狀態</th><th>回覆時間</th></tr></thead><tbody id="who"></tbody></table></div>
+      <button type="button" id="printBtn" style="margin:0 0 4px">列印導師追蹤表（每班一頁）</button>
+      <p class="note" style="margin:0">每班一頁，可印出交給該班導師；紅色列是尚未上網填寫的學生。</p>
     </div>
+    <div id="tracker"></div>
     <div class="card">
       <h2 style="margin:0 0 10px;font-size:19px">各班參加人數</h2>
       <div class="scroll"><table><thead><tr><th>班級</th><th>參加</th><th>不參加</th></tr></thead><tbody id="byCls"></tbody></table></div>
@@ -80,6 +139,8 @@ tr.cls td{background:var(--bg);font-weight:900}
 </main>
 <script>
 {
+  // 校徽：放入 ai-car-camp/crest.png 後把下面改成 'crest.png'，車門上就會顯示正式校徽
+  const CREST='';
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
   async function decrypt(pw,d){
@@ -104,10 +165,43 @@ tr.cls td{background:var(--bg);font-weight:900}
       const fin=new Map(final.map(r=>[r.cls+'|'+r.seat,r]));let wait=[],html='';
       for(const c of classes){const m=roster[c]||{};const seats=Object.keys(m).sort((a,b)=>a-b);
         const done=seats.filter(x=>fin.has(c+'|'+x)).length;
-        html+=`<tr class="cls"><td colspan="4">${esc(c)}　已填 ${done}／${seats.length} 人</td></tr>`;
+        const yc=seats.filter(x=>{const r=fin.get(c+'|'+x);return r&&r.go==='參加'}).length;
+        let tr='';
         for(const x of seats){const r=fin.get(c+'|'+x);if(!r)wait.push(c.slice(0,1)+'年'+x+'號 '+m[x]);
-          html+=`<tr><td>${esc(x)}</td><td>${esc(m[x])}</td><td>${r?`<span class="tag ${r.go==='參加'?'y':'n'}">${esc(r.go)}</span>`:'<span class="tag w">尚未填寫</span>'}</td><td>${r?esc(r.time):''}</td></tr>`}}
-      document.getElementById('who').innerHTML=html;
+          const k=!r?'r':r.go==='參加'?'g':'n';const st=!r?'尚未填寫':r.go;
+          tr+=`<tr class="${k==='r'?'miss':k==='n'?'no':''}"><td class="c"><span class="seat">${esc(x)}</span></td><td class="nm">${esc(m[x])}</td><td><span class="st ${k}">${st}</span></td><td class="c"><span class="box"></span></td></tr>`}
+        const left=seats.length-done,pc=seats.length?Math.round(done/seats.length*100):0;
+        html+=`<section class="card sheet">
+          <div class="band"><div class="kicker">土城國小　智慧車車停看聽・AI自駕車科學營</div>
+            <h2>${esc(c)}<small>導師　您好</small></h2>
+            <svg class="av" viewBox="0 0 240 120" aria-label="土城國小 AI 自駕車">
+              <g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M118 22v-8" /><rect x="104" y="22" width="28" height="10" rx="5" fill="#F0B429" stroke="#F0B429"/>
+                <path d="M96 12a26 26 0 0 1 44 0" stroke="#F0B429" stroke-width="2.4" opacity=".9"/>
+                <path d="M88 4a40 40 0 0 1 60 0" stroke="#F0B429" stroke-width="2" opacity=".5"/>
+                <path d="M24 86V70c0-6 3-10 9-12l22-6 22-16c5-3 10-4 16-4h50c7 0 13 2 18 6l20 16 26 5c8 2 12 7 12 14v13"/>
+                <path d="M68 52l18-12c3-2 6-3 10-3h20v15z" opacity=".9"/><path d="M124 37h18c4 0 8 1 11 4l13 11h-42z" opacity=".9"/>
+                <path d="M14 86h214"/>
+                <path d="M222 70h8M222 76h5" stroke="#F0B429"/><circle cx="34" cy="66" r="3" fill="#E5484D" stroke="none"/>
+                <circle cx="64" cy="88" r="15" fill="#14284B"/><circle cx="64" cy="88" r="5"/>
+                <circle cx="184" cy="88" r="15" fill="#14284B"/><circle cx="184" cy="88" r="5"/>
+                <path d="M2 100h40M70 100h34M140 100h50M210 100h28" stroke="#F0B429" stroke-dasharray="1 0" opacity=".8"/>
+              </g>
+              <circle cx="124" cy="68" r="15" fill="#fff"/>
+              ${CREST?`<image href="${CREST}" x="111" y="55" width="26" height="26" preserveAspectRatio="xMidYMid meet"/>`:`<text x="124" y="66" text-anchor="middle" font-size="8.5" font-weight="900" fill="#14284B">土城</text><text x="124" y="76" text-anchor="middle" font-size="7" font-weight="700" fill="#14284B">國小</text>`}
+              <text x="160" y="72" font-size="9" font-weight="900" fill="#F0B429" letter-spacing="1">AI</text>
+            </svg></div>
+          <div class="body">
+          <p class="letter">感謝您協助科學營（<b>116年1月21日（四）09:00–16:00</b>，本校電腦教室）的參加意願調查。${left?`貴班目前還有 <b class="w">${left} 位</b>同學尚未上網填寫（紅燈），想麻煩您方便時幫忙提醒家長。`:'貴班已全部填寫完畢，非常感謝您！'}</p>
+          <p class="letter">另外也麻煩您轉交紙本「報名表暨家長同意書」，請<b>每位家長簽名</b>，確認是否參加並勾選同意書上的提醒事項（遵守活動安全規範；活動拍照錄影僅用於教育與宣傳），簽好後交回即可。辛苦您了，謝謝！</p>
+          <div class="road"><div class="track"><div class="fill" style="width:${pc}%"></div><span class="car" style="left:${Math.min(Math.max(pc,6),94)}%">🚗</span></div><span class="pct">已填 ${done}／${seats.length}</span></div>
+          <div class="chips"><div class="chip g"><b>${yc}</b>參加</div><div class="chip n"><b>${done-yc}</b>不參加</div><div class="chip r"><b>${left}</b>尚未填寫</div></div>
+          <div class="scroll"><table><thead><tr><th class="c" style="width:4em">座號</th><th>姓名</th><th>線上意願</th><th class="c" style="width:7.5em">紙本同意書<br>已簽名收回</th></tr></thead><tbody>${tr}</tbody></table></div>
+          <div class="legend"><span>🟢 參加</span><span>⚪ 不參加</span><span>🔴 尚未填寫，請協助提醒</span></div>
+          <div class="foot"><span>資料更新：${esc(data.updated)}</span><span class="sign">科學營承辦人　敬上</span></div>
+          </div></section>`}
+      document.getElementById('tracker').innerHTML=html;
+      document.getElementById('printBtn').onclick=()=>window.print();
       document.getElementById('sWait').textContent=wait.length;
       document.getElementById('waitList').innerHTML=wait.length?`<b>尚未填寫（${wait.length} 人）：</b>${wait.map(esc).join('、')}`:'<b style="color:#1E6B34">全部都填寫完畢了！</b>';
       document.getElementById('whoCard').style.display='';
