@@ -140,7 +140,7 @@ tr.cls td{background:var(--bg);font-weight:900}
 <script>
 {
   // 校徽：放入 ai-car-camp/crest.png 後把下面改成 'crest.png'，車門上就會顯示正式校徽
-  const CREST='';
+  const CREST='crest.png';
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
   async function decrypt(pw,d){
@@ -201,8 +201,8 @@ tr.cls td{background:var(--bg);font-weight:900}
               <g fill="none" stroke="#9FB3D1" stroke-width="1.5" stroke-linecap="round"><path d="M142 70h16l5 5h10"/><circle cx="175" cy="75" r="1.8" fill="#9FB3D1"/><path d="M142 76h10"/></g>
               <circle cx="78" cy="100" r="15" fill="url(#avTire)" stroke="#fff" stroke-width="2.5"/><circle cx="78" cy="100" r="8" fill="none" stroke="#5CF2FF" stroke-width="2" filter="url(#avNeon)"/><circle cx="78" cy="100" r="3" fill="#fff"/>
               <circle cx="168" cy="100" r="15" fill="url(#avTire)" stroke="#fff" stroke-width="2.5"/><circle cx="168" cy="100" r="8" fill="none" stroke="#5CF2FF" stroke-width="2" filter="url(#avNeon)"/><circle cx="168" cy="100" r="3" fill="#fff"/>
-              <circle cx="112" cy="70" r="14" fill="#fff" stroke="#14284B" stroke-width="2"/>
-              ${CREST?`<image href="${CREST}" x="99" y="57" width="26" height="26" preserveAspectRatio="xMidYMid meet"/>`:`<text x="112" y="68" text-anchor="middle" font-size="8.5" font-weight="900" fill="#14284B">土城</text><text x="112" y="78" text-anchor="middle" font-size="7" font-weight="700" fill="#14284B">國小</text>`}
+              <circle cx="112" cy="70" r="18" fill="#fff" stroke="#14284B" stroke-width="2"/>
+              ${CREST?`<image href="${CREST}" x="95.5" y="53.5" width="33" height="33" preserveAspectRatio="xMidYMid meet"/>`:`<text x="112" y="68" text-anchor="middle" font-size="8.5" font-weight="900" fill="#14284B">土城</text><text x="112" y="78" text-anchor="middle" font-size="7" font-weight="700" fill="#14284B">國小</text>`}
               <rect x="50" y="63" width="24" height="14" rx="7" fill="#14284B"/><text x="62" y="73.5" text-anchor="middle" font-size="9" font-weight="900" fill="#5CF2FF">AI</text>
             </svg></div>
           <div class="body">
