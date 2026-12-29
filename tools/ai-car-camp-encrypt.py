@@ -3,6 +3,10 @@
 Usage: python3 ai-car-camp-encrypt.py rows.json PASSWORD ai-car-camp/results.enc.json
 rows.json: [{"time":"2026/12/14 08:01:00","cls":"三年甲班","seat":"5","go":"參加"}, ...]  (oldest first)
 
+Also writes results.public.json next to it: only class, seat and answer (latest per student, sorted by class and seat),
+no names, no times, no reply order. The teacher approved publishing these three on 2026/12/29, so teachers can check who
+has replied without a password (https://imacipadtw-lang.github.io/teachers/camp-list/). Commit both files together.
+
 Prints "unchanged" and leaves the file alone when the existing file already holds the same rows,
 so a scheduled run only commits when something new came in.
 """
@@ -17,6 +21,23 @@ out = sys.argv[3]
 b64e = lambda x: base64.b64encode(x).decode()
 b64d = base64.b64decode
 
+CLASSES = ['三年甲班', '四年甲班', '五年甲班', '六年甲班']
+
+def write_public(updated):
+    last = {}
+    for r in rows:
+        if r['cls'] in CLASSES and str(r['seat']).isdigit() and r['go'] in ('參加', '不參加'):
+            last[(CLASSES.index(r['cls']), int(r['seat']))] = r['go']
+    pub = [{'cls': CLASSES[c], 'seat': str(n), 'go': go} for (c, n), go in sorted(last.items())]
+    path = os.path.join(os.path.dirname(out), 'results.public.json')
+    try:
+        if json.load(open(path, encoding='utf8')).get('rows') == pub:
+            print('public unchanged'); return
+    except Exception:
+        pass
+    json.dump({'updated': updated, 'rows': pub}, open(path, 'w', encoding='utf8'), ensure_ascii=False)
+    print('public written', len(pub))
+
 def kdf(salt, it):
     return PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=it).derive(pw)
 
@@ -25,6 +46,7 @@ if os.path.exists(out):
         d = json.load(open(out))
         old = json.loads(AESGCM(kdf(b64d(d['salt']), d['iter'])).decrypt(b64d(d['iv']), b64d(d['ct']), None))
         if old.get('rows') == rows:
+            write_public(old.get('updated', ''))
             print('unchanged', len(rows)); sys.exit(0)
     except Exception as e:
         print('could not read old file, rewriting:', type(e).__name__)
@@ -35,4 +57,5 @@ tw = datetime.timezone(datetime.timedelta(hours=8))
 data = {"updated": datetime.datetime.now(tw).strftime('%Y/%m/%d %H:%M'), "rows": rows}
 ct = AESGCM(kdf(salt, ITER)).encrypt(iv, json.dumps(data, ensure_ascii=False).encode(), None)
 json.dump({"v": 1, "iter": ITER, "salt": b64e(salt), "iv": b64e(iv), "ct": b64e(ct)}, open(out, 'w'))
+write_public(data['updated'])
 print('written', len(rows))
