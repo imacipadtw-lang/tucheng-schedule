@@ -6,6 +6,8 @@ rows.json: [{"time":"2026/12/14 08:01:00","cls":"三年甲班","seat":"5","go":"
 Also writes results.public.json next to it: only class, seat and answer (latest per student, sorted by class and seat),
 no names, no times, no reply order. The teacher approved publishing these three on 2026/12/29, so teachers can check who
 has replied without a password (https://imacipadtw-lang.github.io/teachers/camp-list/). Commit both files together.
+Rows with "add" in results.public.json were reported by the teacher (not in Gmail); seat may be a label without a number.
+Both result pages merge them into the decrypted list, so they do not need to be in rows.json.
 
 Prints "unchanged" and leaves the file alone when the existing file already holds the same rows,
 so a scheduled run only commits when something new came in.
@@ -30,11 +32,17 @@ def write_public(updated):
             last[(CLASSES.index(r['cls']), int(r['seat']))] = r['go']
     pub = [{'cls': CLASSES[c], 'seat': str(n), 'go': go} for (c, n), go in sorted(last.items())]
     path = os.path.join(os.path.dirname(out), 'results.public.json')
+    old = []
     try:
-        if json.load(open(path, encoding='utf8')).get('rows') == pub:
-            print('public unchanged'); return
+        old = json.load(open(path, encoding='utf8')).get('rows') or []
     except Exception:
         pass
+    # rows the teacher reported herself ("add" = when): keep them until the same seat answers online
+    done = {(r['cls'], r['seat']) for r in pub}
+    pub += [r for r in old if r.get('add') and r.get('cls') in CLASSES and (r['cls'], r['seat']) not in done]
+    pub.sort(key=lambda r: (CLASSES.index(r['cls']), not r['seat'].isdigit(), int(r['seat']) if r['seat'].isdigit() else 0))
+    if old == pub:
+        print('public unchanged'); return
     json.dump({'updated': updated, 'rows': pub}, open(path, 'w', encoding='utf8'), ensure_ascii=False)
     print('public written', len(pub))
 

@@ -151,7 +151,7 @@ tr.cls td{background:var(--bg);font-weight:900}
   }
   function show(data,roster){
     const list=data.rows;
-    const nm=r=>roster&&roster[r.cls]&&roster[r.cls][r.seat]||'';
+    const num=x=>/^\d+$/.test(x),nm=r=>roster&&roster[r.cls]&&roster[r.cls][r.seat]||(num(r.seat)?'':r.seat);   // 沒有座號的（例如老師的小孩）：seat 就是稱呼
     const last=new Map();list.forEach((r,i)=>last.set(r.cls+'|'+r.seat,i));
     const final=list.filter((r,i)=>last.get(r.cls+'|'+r.seat)===i);
     const yes=final.filter(r=>r.go==='參加').length;
@@ -163,13 +163,13 @@ tr.cls td{background:var(--bg);font-weight:900}
     document.getElementById('byCls').innerHTML=classes.map(c=>{const f=final.filter(r=>r.cls===c);const y=f.filter(r=>r.go==='參加').length;return `<tr><td>${c}</td><td>${y}</td><td>${f.length-y}</td></tr>`}).join('');
     if(roster){
       const fin=new Map(final.map(r=>[r.cls+'|'+r.seat,r]));let wait=[],html='';
-      for(const c of classes){const m=roster[c]||{};const seats=Object.keys(m).sort((a,b)=>a-b);
+      for(const c of classes){const m=roster[c]||{};const seats=Object.keys(m).sort((a,b)=>a-b).concat(final.filter(r=>r.cls===c&&!num(r.seat)).map(r=>r.seat));
         const done=seats.filter(x=>fin.has(c+'|'+x)).length;
         const yc=seats.filter(x=>{const r=fin.get(c+'|'+x);return r&&r.go==='參加'}).length;
         let tr='';
         for(const x of seats){const r=fin.get(c+'|'+x);if(!r)wait.push(c.slice(0,1)+'年'+x+'號 '+m[x]);
           const k=!r?'r':r.go==='參加'?'g':'n';const st=!r?'尚未填寫':r.go;
-          tr+=`<tr class="${k==='r'?'miss':k==='n'?'no':''}"><td class="c"><span class="seat">${esc(x)}</span></td><td class="nm">${esc(m[x])}</td><td><span class="st ${k}">${st}</span></td><td class="c"><span class="box"></span></td></tr>`}
+          tr+=`<tr class="${k==='r'?'miss':k==='n'?'no':''}"><td class="c">${num(x)?`<span class="seat">${esc(x)}</span>`:''}</td><td class="nm">${esc(m[x]||x)}</td><td><span class="st ${k}">${st}</span></td><td class="c"><span class="box"></span></td></tr>`}
         const left=seats.length-done,pc=seats.length?Math.round(done/seats.length*100):0;
         html+=`<section class="card sheet">
           <div class="band"><div class="kicker">土城國小　智慧車車停看聽・AI自駕車科學營</div>
@@ -221,7 +221,7 @@ tr.cls td{background:var(--bg);font-weight:900}
       document.getElementById('whoCard').style.display='';
     }
     let n=0;
-    document.getElementById('rows').innerHTML=list.map((r,i)=>{const cur=last.get(r.cls+'|'+r.seat)===i;const ord=cur&&r.go==='參加'?++n:'';return `<tr><td>${ord}</td><td>${esc(r.time)}</td><td>${esc(r.cls)}</td><td>${esc(r.seat)}</td><td>${esc(nm(r))}</td><td>${cur?`<span class="tag ${r.go==='參加'?'y':'n'}">${esc(r.go)}</span>`:'<span class="note">已更新</span>'}</td></tr>`}).join('')||'<tr><td colspan="6" class="no">目前還沒有回覆</td></tr>';
+    document.getElementById('rows').innerHTML=list.map((r,i)=>{const cur=last.get(r.cls+'|'+r.seat)===i;const ord=cur&&r.go==='參加'?++n:'';return `<tr><td>${ord}</td><td>${esc(r.time)}</td><td>${esc(r.cls)}</td><td>${num(r.seat)?esc(r.seat):''}</td><td>${esc(nm(r))}</td><td>${cur?`<span class="tag ${r.go==='參加'?'y':'n'}">${esc(r.go)}</span>`:'<span class="note">已更新</span>'}</td></tr>`}).join('')||'<tr><td colspan="6" class="no">目前還沒有回覆</td></tr>';
     document.getElementById('login').style.display='none';
     document.getElementById('view').style.display='block';
   }
@@ -232,6 +232,10 @@ tr.cls td{background:var(--bg);font-weight:900}
       if(!res.ok)throw new Error('nofile');
       const d=await res.json();
       const pw=document.getElementById('pw').value,data=await decrypt(pw,d);
+      // 老師補登的（results.public.json 裡有 add 的那幾筆，信箱裡沒有）：線上沒有回覆才加進來
+      try{const pr=await fetch('results.public.json?t='+Date.now(),{cache:'no-store'});const has=new Set(data.rows.map(r=>r.cls+'|'+r.seat));
+        const more=(await pr.json()).rows.filter(r=>r.add&&!has.has(r.cls+'|'+r.seat)).map(r=>({time:r.add+':00',cls:r.cls,seat:r.seat,go:r.go}));
+        data.rows=data.rows.concat(more).sort((a,b)=>a.time<b.time?-1:a.time>b.time?1:0);}catch(_){}
       let roster=null;
       try{const rr=await fetch('roster.enc.json?t='+Date.now(),{cache:'no-store'});if(rr.ok)roster=(await decrypt(pw,await rr.json())).roster}catch(_){}
       show(data,roster);
